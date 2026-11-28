@@ -43,5 +43,13 @@ out="$(psql "$DATABASE_URL_ADMIN" -v ON_ERROR_STOP=1 -qtA -f db/tests/test.sql)"
 echo "$out"
 if grep -q '^FAIL' <<< "$out"; then echo "ADA TES GAGAL" >&2; exit 1; fi
 echo "jumlah PASS: $(grep -c '^PASS' <<< "$out")"
+echo "--- tes integrasi (Better Auth, withUser, role guard)"
+app_base="${ADMIN_BASE#*://}"; scheme="${ADMIN_BASE%%://*}"; hostport="${app_base#*@}"
+DATABASE_URL="$scheme://app_user:app_user_dev@$hostport/lintas_test" \
+BETTER_AUTH_SECRET="$(head -c 32 /dev/urandom | base64 | tr -d '\n=+/' | head -c 40)aaaa" \
+BETTER_AUTH_URL="http://localhost:3000" \
+GOOGLE_CLIENT_ID="test-client-id" GOOGLE_CLIENT_SECRET="test-client-secret" \
+ALLOWED_EMAILS="a@example.test,b@example.test,allowed@example.test,unverified@example.test" \
+  pnpm test:integration
 admin lintas -c 'drop database lintas_test'
 echo "OK: semua cek skema lolos"
