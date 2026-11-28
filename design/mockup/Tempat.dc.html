@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accounts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}a{color:#0A5FC2;text-decoration:none}a:hover{color:#0A4A99}button,input,select{font-family:inherit}button,select{cursor:pointer}button:disabled{cursor:default}h1,h2{margin:0}
+.box{transition:background .25s,border-color .25s}.tick{transition:opacity .2s,transform .35s cubic-bezier(.2,1.7,.4,1)}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) .15s backwards}@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.card{background:#FFFFFF;border:1px solid #E7E9EE;border-radius:26px;box-shadow:0 10px 28px rgba(17,24,39,.05)}
+.glass{background:rgba(255,255,255,.64);border:1px solid #FFFFFF;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 0 0 1px rgba(17,24,39,.04),0 22px 48px rgba(10,95,194,.12)}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.tap{transition:transform .16s ease}.tap:active{transform:scale(.96)}
+.orb{position:absolute;border-radius:999px;pointer-events:none;animation:drift 13s ease-in-out infinite}
+.orb.b{animation-duration:17s;animation-direction:reverse}
+.seg{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .4s;animation:seg 1.3s cubic-bezier(.2,.8,.2,1) .25s backwards}
+.grow{transform-origin:left center;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .55s backwards}
+.bar{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 4.5s ease-in-out 1.6s infinite}
+.line{stroke-dasharray:420;animation:draw 1.6s ease-out .8s backwards}
+.fade{animation:fade .8s ease 1.5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-36px,30px) scale(1.15)}}
+@keyframes seg{from{stroke-dasharray:0 351.9}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rise,.orb,.seg,.grow,.line,.fade,.pop,.shine::after{animation:none}.seg,.bar,.tap,.box,.tick{transition:none}}
+</style>
+</helmet>
+<div style="position:relative;isolation:isolate;overflow:hidden;width:390px;height:1540px;box-sizing:border-box;background:#F5F6F8;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column">
+<div aria-hidden="true" class="orb" style="z-index:-1;width:360px;height:360px;right:-150px;top:-80px;background:radial-gradient(circle,rgba(10,95,194,.28),rgba(10,95,194,0) 68%)"></div>
+<div aria-hidden="true" class="orb b" style="z-index:-1;width:320px;height:320px;left:-160px;top:420px;background:radial-gradient(circle,rgba(34,190,245,.24),rgba(34,190,245,0) 68%)"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;padding:24px 20px 20px">
+<div class="rise" style="min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+<div><h1 style="font-size:22px;font-weight:800">Accounts</h1><div style="font-size:12px;color:#4F5866">10 pockets in 5 accounts</div></div>
+</div>
+<div class="glass rise" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div><div style="font-size:13px;color:#4F5866;font-weight:600">Total money</div><div style="font-size:36px;font-weight:800;letter-spacing:-1.5px">Rp16,820,000</div></div>
+<div role="img" aria-label="Money by account: Bibit 51 percent, Bank Jago 20 percent, Stockbit 18 percent, Nanovest 7 percent, BCA 4 percent" class="grow" style="display:flex;height:14px;gap:3px"><div style="flex:859;background:#0A5FC2;border-radius:99px"></div><div style="flex:340;background:#3B9BF0;border-radius:99px"></div><div style="flex:305;background:#52C8F2;border-radius:99px"></div><div style="flex:113;background:#33415C;border-radius:99px"></div><div style="flex:65;background:#9AA9C2;border-radius:99px"></div></div>
+</div>
+
+<sc-for list="{{ platforms }}" as="p" hint-placeholder-count="5">
+<section class="card" style="padding:16px 18px 6px;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800"><span>{{ p.name }} <span style="font-size:12px;font-weight:600;color:#4F5866">{{ p.pct }}</span></span><span>{{ p.total }}</span></div>
+<div style="margin:10px 0 4px;height:8px;background:#EEF0F3;border-radius:99px"><div class="grow" style="width:{{ p.pct }};height:8px;border-radius:99px;background:{{ p.dot }}"></div></div>
+<sc-for list="{{ p.rows }}" as="r" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #EEF0F3">
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-size:14px;font-weight:600">{{ r.name }}</span><span style="font-size:12px;font-weight:700;color:{{ r.color }}">{{ r.tag }}</span></div>
+<span style="font-size:14px;font-weight:700">{{ r.value }}</span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+
+<a href="Kantong.dc.html" class="card tap" style="min-height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:99px;font-weight:700;font-size:14px;color:#0A5FC2">Manage Arisan pocket</a>
+<button class="tap shine" style="min-height:54px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:linear-gradient(135deg,#1273DE,#0A4FA8);color:#FFFFFF;font-weight:700;font-size:15px;box-shadow:0 14px 28px rgba(10,95,194,.28)">Add account</button>
+</div>
+<nav aria-label="Main menu" class="glass" style="position:relative;margin:auto 16px 16px;border-radius:99px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;font-size:11px;font-weight:700;text-align:center">
+<a href="Main.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="Alokasi.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v9l6.4 6.4"></path></svg>Allocation</a>
+<a href="CheckIn.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5"></path></svg>Check-in</a>
+<a href="Tempat.dc.html" aria-current="page" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#E3EFFD;border-radius:99px;color:#0A4A99">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg>Accounts</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1540}}'>
+class Component extends DCLogic {
+renderVals() {
+const P = '#0A5FC2', U = '#7A4A00', K = '#0B6A5D';
+const r = (name, tag, value, color) => ({ name, tag, value, color });
+return { platforms: [
+{ name: 'BCA', pct: '4%', dot: '#9AA9C2', total: 'Rp650,000', rows: [r('Main account','Personal · Daily needs','Rp650,000',P)] },
+{ name: 'Bank Jago', pct: '20%', dot: '#3B9BF0', total: 'Rp3,400,000', rows: [
+r('Main Pocket','Personal · Daily needs','Rp1,400,000',P), r('Saving','Personal · Emergency fund','Rp1,200,000',P), r('Arisan','Personal · Committed','Rp300,000',K),
+r('SaaS Pocket','Business · Costs','Rp500,000',U), r('Freelance Pocket','Business · Income','Rp0',U)] },
+{ name: 'Bibit', pct: '51%', dot: '#0A5FC2', total: 'Rp8,590,000', rows: [r('Emergency Fund','Personal · Money market fund','Rp4,830,000',P), r('Savings','Personal · Money market and bond funds','Rp3,760,000',P)] },
+{ name: 'Stockbit', pct: '18%', dot: '#52C8F2', total: 'Rp3,050,000', rows: [r('Portfolio','Personal · Investment','Rp3,050,000',P)] },
+{ name: 'Nanovest', pct: '7%', dot: '#33415C', total: 'Rp1,130,000', rows: [r('Portfolio','Personal · Investment','Rp1,130,000',P)] }
+] };
+}
+}
+</script>
+</body>
+</html>

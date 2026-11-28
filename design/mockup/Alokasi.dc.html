@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Allocation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}a{color:#0A5FC2;text-decoration:none}a:hover{color:#0A4A99}button,input,select{font-family:inherit}button,select{cursor:pointer}button:disabled{cursor:default}h1,h2{margin:0}
+.box{transition:background .25s,border-color .25s}.tick{transition:opacity .2s,transform .35s cubic-bezier(.2,1.7,.4,1)}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1) .15s backwards}@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.card{background:#FFFFFF;border:1px solid #E7E9EE;border-radius:26px;box-shadow:0 10px 28px rgba(17,24,39,.05)}
+.glass{background:rgba(255,255,255,.64);border:1px solid #FFFFFF;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 0 0 1px rgba(17,24,39,.04),0 22px 48px rgba(10,95,194,.12)}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.tap{transition:transform .16s ease}.tap:active{transform:scale(.96)}
+.orb{position:absolute;border-radius:999px;pointer-events:none;animation:drift 13s ease-in-out infinite}
+.orb.b{animation-duration:17s;animation-direction:reverse}
+.seg{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .4s;animation:seg 1.3s cubic-bezier(.2,.8,.2,1) .25s backwards}
+.grow{transform-origin:left center;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .55s backwards}
+.bar{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 4.5s ease-in-out 1.6s infinite}
+.line{stroke-dasharray:420;animation:draw 1.6s ease-out .8s backwards}
+.fade{animation:fade .8s ease 1.5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-36px,30px) scale(1.15)}}
+@keyframes seg{from{stroke-dasharray:0 351.9}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rise,.orb,.seg,.grow,.line,.fade,.pop,.shine::after{animation:none}.seg,.bar,.tap,.box,.tick{transition:none}}
+</style>
+</helmet>
+<div style="position:relative;isolation:isolate;overflow:hidden;width:390px;height:1780px;box-sizing:border-box;background:#F5F6F8;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column">
+<div aria-hidden="true" class="orb" style="z-index:-1;width:360px;height:360px;right:-150px;top:-80px;background:radial-gradient(circle,rgba(10,95,194,.28),rgba(10,95,194,0) 68%)"></div>
+<div aria-hidden="true" class="orb b" style="z-index:-1;width:320px;height:320px;left:-160px;top:420px;background:radial-gradient(circle,rgba(34,190,245,.24),rgba(34,190,245,0) 68%)"></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;padding:24px 20px 20px">
+<div class="rise" style="min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+<div><h1 style="font-size:22px;font-weight:800">Allocation</h1><div style="font-size:12px;color:#4F5866">25 Nov 2026</div></div>
+<sc-if value="{{ showEdit }}" hint-placeholder-val="{{ true }}"><button onClick="{{ startEdit }}" class="card tap" style="min-height:44px;padding:0 16px;border-radius:99px;color:#0A5FC2;font-weight:700;font-size:13px">Edit plan</button></sc-if>
+</div>
+<div role="group" aria-label="Income source" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#EBEDF1;border-radius:99px;padding:4px">
+<button onClick="{{ toGaji }}" aria-pressed="{{ isGaji }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-weight:700;font-size:13px;color:#111827;background:{{ gajiBg }}">Salary</button>
+<button onClick="{{ toFree }}" aria-pressed="{{ isFree }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-weight:700;font-size:13px;color:#111827;background:{{ freeBg }}">Freelance</button>
+</div>
+
+<sc-if value="{{ viewing }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="glass rise" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:13px;color:#4F5866;font-weight:600">Salary received in BCA, confirmed</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:32px;font-weight:800;letter-spacing:-1px">Rp5,000,000</span><span style="font-size:22px;font-weight:800;color:#0A5FC2">{{ pct }}</span></div>
+<div style="height:14px;background:#E3EFFD;border-radius:99px"><div class="bar grow" style="width:{{ pct }};height:14px;border-radius:99px;background:linear-gradient(90deg,#0A4FA8,#2BBEF0)"></div></div>
+<div style="font-size:12px;color:#4F5866">Moved {{ moved }} of {{ planned }}</div>
+</div>
+<div class="rise" style="background:#FFF1D6;border-radius:20px;padding:14px 16px;font-size:13px;line-height:1.6;color:#6B4100;animation-delay:.08s"><b>SaaS:</b> checked balance Rp100,000, monthly cost Rp500,000. Short by Rp400,000 (limit Rp500,000).</div>
+
+<h2 style="font-size:14px;margin-top:6px">Step 1: fill Main Pocket</h2>
+<button onClick="{{ toggleFirst }}" aria-pressed="{{ first }}" class="tap" style="display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px;border-radius:22px;border:2px solid #0A5FC2;background:#FFFFFF;color:#111827;text-align:left">
+<span class="box" style="width:28px;height:28px;box-sizing:border-box;border-radius:99px;border:2px solid #0A5FC2;background:{{ firstBox }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg class="tick" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="opacity:{{ firstOp }}"><path d="M3 8.5l3.2 3L13 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="flex:1;font-size:14px;font-weight:700">BCA to Jago Main</span>
+<span style="font-size:14px;font-weight:800">Rp4,400,000</span>
+</button>
+
+<h2 style="font-size:14px;margin-top:6px">Step 2: split from Main Pocket</h2>
+<sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7A4A00;font-weight:700">Tick step 1 first.</div></sc-if>
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="7">
+<button onClick="{{ i.toggle }}" aria-pressed="{{ i.done }}" disabled="{{ locked }}" class="tap" style="display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px;border-radius:22px;border:1px solid #E7E9EE;background:{{ rowBg }};color:#111827;text-align:left">
+<span class="box" style="width:28px;height:28px;box-sizing:border-box;border-radius:99px;border:2px solid {{ i.border }};background:{{ i.box }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg class="tick" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="opacity:{{ i.op }};transform:{{ i.scale }}"><path d="M3 8.5l3.2 3L13 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:700">{{ i.name }}</span><span style="font-size:12px;color:#4F5866">{{ i.note }}</span></span>
+<span style="font-size:14px;font-weight:800">{{ i.value }}</span>
+</button>
+</sc-for>
+<div style="font-size:12px;color:#4F5866">For auto-invest (SIP), tick after the money is debited.</div>
+<sc-if value="{{ hasMsg }}" hint-placeholder-val="{{ false }}"><div role="status" class="rise" style="background:#E3EFFD;color:#0A3D7A;border-radius:18px;padding:12px 16px;font-size:13px;line-height:1.5">{{ msg }}</div></sc-if>
+<div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span>Daily needs (BCA + Main)</span><b>{{ needs }}</b></div>
+<div style="display:flex;justify-content:space-between;color:#4F5866;font-size:13px"><span>Left in Main after split</span><span>{{ mainLeft }}</span></div>
+</div>
+<a href="Update.dc.html" class="tap shine" style="min-height:54px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:linear-gradient(135deg,#1273DE,#0A4FA8);color:#FFFFFF;font-weight:700;font-size:15px;box-shadow:0 14px 28px rgba(10,95,194,.28)">See money left for needs</a>
+</div>
+</sc-if>
+
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<h2 style="font-size:14px">Apply changes to</h2>
+<div role="group" aria-label="Change scope" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#EBEDF1;border-radius:99px;padding:4px">
+<button onClick="{{ scopeMonth }}" aria-pressed="{{ isMonth }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-weight:700;font-size:13px;color:#111827;background:{{ monthBg }}">This month only</button>
+<button onClick="{{ scopeTpl }}" aria-pressed="{{ isTpl }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-weight:700;font-size:13px;color:#111827;background:{{ tplBg }}">Also template</button>
+</div>
+<sc-for list="{{ items }}" as="i" hint-placeholder-count="7">
+<div class="card" style="border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>{{ i.name }}</span><span>{{ i.value }}</span></div>
+<sc-if value="{{ i.done }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#4F5866">Already ticked. Untick it first to edit.</div></sc-if>
+<sc-if value="{{ i.open }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px">
+<input type="number" inputmode="numeric" aria-label="Amount for {{ i.name }}" value="{{ i.raw }}" onChange="{{ i.set }}" style="flex:1;min-width:0;min-height:46px;box-sizing:border-box;border:1px solid #8A93A3;border-radius:14px;padding:0 12px;font-size:15px;font-weight:700;color:#111827">
+<button onClick="{{ i.remove }}" class="tap" style="min-height:46px;padding:0 16px;border-radius:99px;border:1px solid #E7E9EE;background:#FFF5F5;color:#991B1B;font-weight:700">Remove</button>
+</div>
+</sc-if>
+</div>
+</sc-for>
+
+<sc-if value="{{ canAdd }}" hint-placeholder-val="{{ true }}">
+<div style="border:1px dashed #6B7385;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700">New destination
+<select value="{{ addTo }}" onChange="{{ setAddTo }}" style="width:100%;min-height:54px;box-sizing:border-box;border:1px solid #8A93A3;border-radius:18px;padding:0 16px;font-size:18px;font-weight:700;color:#111827;background:#FFFFFF;font-size:14px"><option value="">Choose destination</option><sc-for list="{{ free }}" as="o" hint-placeholder-count="2"><option value="{{ o }}">{{ o }}</option></sc-for></select></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700">Amount (Rp)
+<input type="number" inputmode="numeric" value="{{ addAmt }}" onChange="{{ setAddAmt }}" style="width:100%;min-height:54px;box-sizing:border-box;border:1px solid #8A93A3;border-radius:18px;padding:0 16px;font-size:18px;font-weight:700;color:#111827;background:#FFFFFF;font-size:15px"></label>
+<button onClick="{{ add }}" class="card tap" style="min-height:50px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:99px;font-weight:700;font-size:14px;color:#0A5FC2">Add item</button>
+</div>
+</sc-if>
+
+<div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<div style="display:flex;justify-content:space-between"><span>Total planned</span><b>{{ planned }}</b></div>
+<div style="display:flex;justify-content:space-between"><span>Left for daily needs</span><b>{{ needs }}</b></div>
+</div>
+<sc-if value="{{ over }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FEE2E2;color:#7F1D1D;border-radius:18px;padding:12px 16px;font-size:13px">Total is more than Rp4,400,000 in Main Pocket. Lower the amounts.</div></sc-if>
+<sc-if value="{{ saasOver }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background:#FFF1D6;color:#6B4100;border-radius:18px;padding:12px 16px;font-size:13px">SaaS is over the Rp500,000 monthly limit.</div></sc-if>
+<button onClick="{{ finish }}" disabled="{{ over }}" class="tap" style="min-height:54px;border:0;border-radius:99px;background:{{ finishBg }};color:#FFFFFF;font-weight:700;font-size:15px">Done editing</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFree }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="glass rise" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700">Income to Freelance Pocket (Rp, example)
+<input type="number" inputmode="numeric" value="{{ fIncome }}" onChange="{{ setIncome }}" style="width:100%;min-height:54px;box-sizing:border-box;border:1px solid #8A93A3;border-radius:18px;padding:0 16px;font-size:18px;font-weight:700;color:#111827;background:#FFFFFF;font-size:24px;font-weight:800"></label>
+<div role="img" aria-label="Freelance income split between SaaS and emergency fund" style="display:flex;height:14px;gap:3px;background:#E9EDF3;border-radius:99px;overflow:hidden"><div class="bar" style="width:{{ fillW }};background:#E8981A"></div><div class="bar" style="width:{{ restW }};background:#0A5FC2"></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:#4F5866"><span>Amber: to SaaS</span><span>Blue: to Emergency Fund</span></div>
+</div>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700">Template: SaaS reserve (months)
+<input type="number" min="0" max="12" value="{{ fMonths }}" onChange="{{ setMonths }}" style="width:100%;min-height:54px;box-sizing:border-box;border:1px solid #8A93A3;border-radius:18px;padding:0 16px;font-size:18px;font-weight:700;color:#111827;background:#FFFFFF"></label>
+<sc-for list="{{ fItems }}" as="f" hint-placeholder-count="2">
+<button onClick="{{ f.toggle }}" aria-pressed="{{ f.done }}" class="tap" style="display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 16px;border-radius:22px;border:1px solid #E7E9EE;background:#FFFFFF;color:#111827;text-align:left">
+<span class="box" style="width:28px;height:28px;box-sizing:border-box;border-radius:99px;border:2px solid {{ f.border }};background:{{ f.box }};color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg class="tick" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" style="opacity:{{ f.op }};transform:{{ f.scale }}"><path d="M3 8.5l3.2 3L13 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+<span style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:700">{{ f.name }}</span><span style="font-size:12px;color:#4F5866">{{ f.note }}</span></span>
+<span style="font-size:14px;font-weight:800">{{ f.value }}</span>
+</button>
+</sc-for>
+<div style="font-size:13px;color:#4F5866;line-height:1.6">Tick after you transfer. While the reserve is full, salary does not need to cover SaaS.</div>
+</div>
+</sc-if>
+</div>
+<nav aria-label="Main menu" class="glass" style="position:relative;margin:auto 16px 16px;border-radius:99px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;font-size:11px;font-weight:700;text-align:center">
+<a href="Main.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="Alokasi.dc.html" aria-current="page" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#E3EFFD;border-radius:99px;color:#0A4A99">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v9l6.4 6.4"></path></svg>Allocation</a>
+<a href="CheckIn.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5"></path></svg>Check-in</a>
+<a href="Tempat.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg>Accounts</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1780}}'>
+class Component extends DCLogic {
+state = {
+tab: 'gaji', editing: false, scope: 'month', first: true, msg: '', addTo: '', addAmt: '',
+fIncome: '2000000', fMonths: '3', fDone: [false, false],
+items: [
+{name:'Jago SaaS',note:'Business',raw:'400000',done:true},
+{name:'Jago Saving',note:'Emergency fund',raw:'200000',done:true},
+{name:'Jago Arisan',note:'Committed',raw:'100000',done:true},
+{name:'Bibit Emergency Fund',note:'Money market fund',raw:'600000',done:false},
+{name:'Bibit Savings',note:'Money market and bond funds',raw:'600000',done:false},
+{name:'Stockbit',note:'Investment',raw:'800000',done:false},
+{name:'Nanovest',note:'Investment',raw:'300000',done:false}
+]
+};
+renderVals() {
+const s = this.state;
+const fmt = (n) => (n < 0 ? '− ' : '') + 'Rp' + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const num = (v) => Math.max(0, parseInt(v, 10) || 0);
+const total = s.items.reduce((t, i) => t + num(i.raw), 0);
+const moved = s.items.reduce((t, i) => t + (i.done ? num(i.raw) : 0), 0);
+const patch = (k, p) => this.setState({ items: this.state.items.map((x, j) => j === k ? Object.assign({}, x, p) : x) });
+const items = s.items.map((i, k) => ({
+name: i.name, note: i.note, raw: i.raw, done: i.done, open: !i.done, value: fmt(num(i.raw)),
+box: i.done ? '#0A5FC2' : '#FFFFFF', border: i.done ? '#0A5FC2' : '#64748B', op: i.done ? 1 : 0, scale: i.done ? 'scale(1)' : 'scale(.3)',
+toggle: () => {
+patch(k, { done: !i.done });
+this.setState({ msg: i.done ? 'Record for ' + i.name + ' removed. Your real money does not move back.' : i.name + ' recorded: ' + fmt(num(i.raw)) + '.' });
+},
+set: (e) => patch(k, { raw: e.target.value }),
+remove: () => this.setState({ items: this.state.items.filter((x, j) => j !== k) })
+}));
+const all = ['Jago SaaS','Jago Saving','Jago Arisan','Jago Freelance','Bibit Emergency Fund','Bibit Savings','Stockbit','Nanovest'];
+const free = all.filter((n) => !s.items.some((i) => i.name === n));
+const g = s.tab === 'gaji';
+const over = total > 4400000;
+const income = num(s.fIncome);
+const fill = Math.min(income, Math.max(0, num(s.fMonths) * 500000 - 500000));
+const fBase = [['Freelance to SaaS','Fill the reserve first',fill],['Freelance to Emergency Fund','Pay yourself',income - fill]];
+const fItems = fBase.map((f, k) => {
+const d = s.fDone[k];
+return { name: f[0], note: f[1], value: fmt(f[2]), done: d, box: d ? '#0A5FC2' : '#FFFFFF', border: d ? '#0A5FC2' : '#64748B', op: d ? 1 : 0, scale: d ? 'scale(1)' : 'scale(.3)',
+toggle: () => this.setState({ fDone: this.state.fDone.map((x, j) => j === k ? !x : x) }) };
+});
+const month = s.scope === 'month';
+return {
+items, fItems, free, fillW: (income ? Math.round(fill / income * 100) : 0) + '%', restW: (income ? 100 - Math.round(fill / income * 100) : 0) + '%', moved: fmt(moved), planned: fmt(total),
+pct: (total ? Math.round(moved / total * 100) : 0) + '%',
+needs: fmt(5000000 - total), mainLeft: fmt(4400000 - total),
+isGaji: g, isFree: !g, viewing: g && !s.editing, editing: g && s.editing, showEdit: g && !s.editing,
+gajiBg: g ? '#FFFFFF' : 'transparent', freeBg: g ? 'transparent' : '#FFFFFF',
+toGaji: () => this.setState({ tab: 'gaji' }), toFree: () => this.setState({ tab: 'free' }),
+startEdit: () => this.setState({ editing: true, msg: '' }),
+finish: () => this.setState({ editing: false, msg: month ? 'Changes saved for this month.' : 'Changes saved for this month and the template.' }),
+over, saasOver: s.items.some((i) => i.name === 'Jago SaaS' && num(i.raw) > 500000),
+finishBg: over ? '#64748B' : '#0A5FC2',
+isMonth: month, isTpl: !month, monthBg: month ? '#FFFFFF' : 'transparent', tplBg: month ? 'transparent' : '#FFFFFF',
+scopeMonth: () => this.setState({ scope: 'month' }), scopeTpl: () => this.setState({ scope: 'tpl' }),
+first: s.first, locked: !s.first, rowBg: s.first ? '#FFFFFF' : '#E9EBEF',
+firstBox: s.first ? '#0A5FC2' : '#FFFFFF', firstOp: s.first ? 1 : 0,
+toggleFirst: () => {
+if (this.state.first && this.state.items.some((i) => i.done)) { this.setState({ msg: 'Untick the items in step 2 first.' }); return; }
+this.setState({ first: !this.state.first, msg: this.state.first ? 'BCA to Main record removed. Your real money does not move back.' : 'BCA to Jago Main recorded.' });
+},
+msg: s.msg, hasMsg: s.msg !== '',
+canAdd: free.length > 0, addTo: s.addTo, addAmt: s.addAmt,
+setAddTo: (e) => this.setState({ addTo: e.target.value }),
+setAddAmt: (e) => this.setState({ addAmt: e.target.value }),
+add: () => {
+const t = this.state.addTo, a = num(this.state.addAmt);
+if (!t || !a) return;
+this.setState({ items: this.state.items.concat([{ name: t, note: 'New item', raw: String(a), done: false }]), addTo: '', addAmt: '' });
+},
+fIncome: s.fIncome, fMonths: s.fMonths,
+setIncome: (e) => this.setState({ fIncome: e.target.value, fDone: [false, false] }),
+setMonths: (e) => this.setState({ fMonths: e.target.value, fDone: [false, false] })
+};
+}
+}
+</script>
+</body>
+</html>

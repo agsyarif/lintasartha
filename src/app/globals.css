@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Tanpa dark mode (SPEC bagian 7). */
+:root {
+  --background: #f5f6f8;
+  --foreground: #111827;
+  --muted: #4f5866;
+  --card: #ffffff;
+  --border: #e7e9ee;
+  --blue: #0a5fc2;
+  --blue-dark: #0a4a99;
+  --blue-tint: #e3effd;
+  --teal: #1fa893;
+  --amber: #e8981a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "tnum";
+}

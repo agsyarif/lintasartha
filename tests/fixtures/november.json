@@ -1,0 +1,216 @@
+{
+ "note": "Saldo awal rekaan. Dipakai untuk rumus estimate dan ringkasan, bukan untuk aturan top-up.",
+ "pockets": [
+  {
+   "key": "BCA/Main account",
+   "platform": "BCA",
+   "name": "Main account",
+   "pocketGroup": "personal",
+   "kind": "daily",
+   "goal": "Daily needs"
+  },
+  {
+   "key": "Bank Jago/Main",
+   "platform": "Bank Jago",
+   "name": "Main",
+   "pocketGroup": "personal",
+   "kind": "daily",
+   "goal": "Daily needs"
+  },
+  {
+   "key": "Bank Jago/Saving",
+   "platform": "Bank Jago",
+   "name": "Saving",
+   "pocketGroup": "personal",
+   "kind": "cash",
+   "goal": "Emergency fund"
+  },
+  {
+   "key": "Bank Jago/Arisan",
+   "platform": "Bank Jago",
+   "name": "Arisan",
+   "pocketGroup": "personal",
+   "kind": "cash",
+   "goal": "Arisan"
+  },
+  {
+   "key": "Bank Jago/SaaS",
+   "platform": "Bank Jago",
+   "name": "SaaS",
+   "pocketGroup": "business",
+   "kind": "cash",
+   "goal": "Business"
+  },
+  {
+   "key": "Bank Jago/Freelance",
+   "platform": "Bank Jago",
+   "name": "Freelance",
+   "pocketGroup": "business",
+   "kind": "cash",
+   "goal": "Business"
+  },
+  {
+   "key": "Bibit/Emergency Fund",
+   "platform": "Bibit",
+   "name": "Emergency Fund",
+   "pocketGroup": "personal",
+   "kind": "investment",
+   "goal": "Emergency fund"
+  },
+  {
+   "key": "Bibit/Savings",
+   "platform": "Bibit",
+   "name": "Savings",
+   "pocketGroup": "personal",
+   "kind": "investment",
+   "goal": "Savings"
+  },
+  {
+   "key": "Stockbit/Portfolio",
+   "platform": "Stockbit",
+   "name": "Portfolio",
+   "pocketGroup": "personal",
+   "kind": "investment",
+   "goal": "Investments"
+  },
+  {
+   "key": "Nanovest/Portfolio",
+   "platform": "Nanovest",
+   "name": "Portfolio",
+   "pocketGroup": "personal",
+   "kind": "investment",
+   "goal": "Investments"
+  }
+ ],
+ "openingCheckin": {
+  "kind": "full",
+  "takenAt": "2026-10-26T09:00:00+07:00",
+  "balances": {
+   "BCA/Main account": 600000,
+   "Bank Jago/Main": 1300000,
+   "Bank Jago/Saving": 1000000,
+   "Bank Jago/Arisan": 200000,
+   "Bank Jago/SaaS": 550000,
+   "Bank Jago/Freelance": 0,
+   "Bibit/Emergency Fund": 3800000,
+   "Bibit/Savings": 3100000,
+   "Stockbit/Portfolio": 2800000,
+   "Nanovest/Portfolio": 800000
+  }
+ },
+ "movements": [
+  {
+   "from": null,
+   "to": "BCA/Main account",
+   "amount": 5000000,
+   "incomeSource": "salary",
+   "occurredAt": "2026-11-25T07:00:00+07:00"
+  },
+  {
+   "from": "BCA/Main account",
+   "to": "Bank Jago/Main",
+   "amount": 4400000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Bank Jago/SaaS",
+   "amount": 400000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Bank Jago/Saving",
+   "amount": 200000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Bank Jago/Arisan",
+   "amount": 100000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Bibit/Emergency Fund",
+   "amount": 600000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Bibit/Savings",
+   "amount": 600000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Stockbit/Portfolio",
+   "amount": 800000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  },
+  {
+   "from": "Bank Jago/Main",
+   "to": "Nanovest/Portfolio",
+   "amount": 300000,
+   "incomeSource": null,
+   "occurredAt": "2026-11-25T08:00:00+07:00"
+  }
+ ],
+ "quickCheckin": {
+  "kind": "quick",
+  "takenAt": "2026-11-25T09:00:00+07:00",
+  "balances": {
+   "BCA/Main account": 700000,
+   "Bank Jago/Main": 1500000
+  }
+ },
+ "closingCheckin": {
+  "kind": "full",
+  "takenAt": "2026-11-26T09:00:00+07:00",
+  "balances": {
+   "BCA/Main account": 650000,
+   "Bank Jago/Main": 1400000,
+   "Bank Jago/Saving": 1200000,
+   "Bank Jago/Arisan": 300000,
+   "Bank Jago/SaaS": 500000,
+   "Bank Jago/Freelance": 0,
+   "Bibit/Emergency Fund": 4830000,
+   "Bibit/Savings": 3760000,
+   "Stockbit/Portfolio": 3050000,
+   "Nanovest/Portfolio": 1130000
+  }
+ },
+ "expected": {
+  "estimateBeforeQuick": {
+   "total": 19150000,
+   "Stockbit/Portfolio": 3600000
+  },
+  "estimateAfterQuick": {
+   "total": 17450000,
+   "wrongTotalIfSummingLatestBalances": 14450000,
+   "BCA/Main account": 700000,
+   "Stockbit/Portfolio": 3600000
+  },
+  "summary": {
+   "totalOpening": 14150000,
+   "totalClosing": 16820000,
+   "income": 5000000,
+   "investmentDeposit": 2300000,
+   "usedPersonal": 1850000,
+   "usedBusiness": 450000,
+   "investmentGain": -30000,
+   "newlyTracked": 0
+  },
+  "summaryWithoutStockbitMovement": {
+   "usedPersonal": 2650000,
+   "investmentGain": 770000
+  }
+ }
+}

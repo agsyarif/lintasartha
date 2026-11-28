@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+backups/
+/coverage
+/out/
+/build
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-debug.log*

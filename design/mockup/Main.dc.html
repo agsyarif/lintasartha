@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}a{color:#0A5FC2;text-decoration:none}a:hover{color:#0A4A99}button{font-family:inherit;cursor:pointer}
+.card{background:#FFFFFF;border:1px solid #E7E9EE;border-radius:26px;box-shadow:0 10px 28px rgba(17,24,39,.05)}
+.glass{background:rgba(255,255,255,.64);border:1px solid #FFFFFF;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:0 0 0 1px rgba(17,24,39,.04),0 22px 48px rgba(10,95,194,.12)}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}
+.tap{transition:transform .16s ease}.tap:active{transform:scale(.96)}
+.orb{position:absolute;border-radius:999px;pointer-events:none;animation:drift 13s ease-in-out infinite}
+.orb.b{animation-duration:17s;animation-direction:reverse}
+.seg{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .4s;animation:seg 1.3s cubic-bezier(.2,.8,.2,1) .25s backwards}
+.grow{transform-origin:left center;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) .55s backwards}
+.bar{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 4.5s ease-in-out 1.6s infinite}
+.line{stroke-dasharray:420;animation:draw 1.6s ease-out .8s backwards}
+.fade{animation:fade .8s ease 1.5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-36px,30px) scale(1.15)}}
+@keyframes seg{from{stroke-dasharray:0 351.9}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rise,.orb,.seg,.grow,.line,.fade,.shine::after{animation:none}.seg,.bar,.tap{transition:none}}
+</style>
+</helmet>
+<div style="position:relative;overflow:hidden;width:390px;height:1360px;box-sizing:border-box;background:#F5F6F8;color:#111827;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column">
+
+<div aria-hidden="true" class="orb" style="width:380px;height:380px;right:-150px;top:-60px;background:radial-gradient(circle,rgba(10,95,194,.34),rgba(10,95,194,0) 68%)"></div>
+<div aria-hidden="true" class="orb b" style="width:340px;height:340px;left:-160px;top:320px;background:radial-gradient(circle,rgba(34,190,245,.32),rgba(34,190,245,0) 68%)"></div>
+<div aria-hidden="true" class="orb" style="width:300px;height:300px;right:-150px;top:900px;background:radial-gradient(circle,rgba(59,155,240,.20),rgba(59,155,240,0) 68%)"></div>
+
+<div style="position:relative;padding:24px 20px 20px;display:flex;flex-direction:column;gap:16px">
+
+<div class="rise" style="min-height:44px;display:flex;flex-direction:column;justify-content:center">
+<div style="font-size:18px;font-weight:800">Lintas Artha</div>
+<div style="font-size:12px;color:#4F5866">Verified 26 Nov 2026</div>
+</div>
+
+<div class="glass rise" style="border-radius:30px;padding:20px;display:flex;flex-direction:column;gap:16px;animation-delay:.06s">
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">
+<div style="font-size:13px;color:#4F5866;font-weight:600">Total money</div>
+<div aria-label="Total money Rp16,820,000" style="font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-1.5px">{{ totalText }}</div>
+<div style="margin-top:4px;font-size:12px;font-weight:700;color:#0A4A99;background:#E3EFFD;border-radius:99px;padding:4px 12px">Up Rp2,670,000 since 26 Oct</div>
+</div>
+
+<div style="display:flex;align-items:center;gap:18px;min-height:172px">
+<div style="position:relative;width:132px;height:132px;flex-shrink:0">
+<svg aria-hidden="true" width="132" height="132" viewBox="0 0 132 132" fill="none" stroke-width="18">
+<circle cx="66" cy="66" r="56" stroke="rgba(17,24,39,.05)"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s0.turn }}" style="stroke:{{ s0.color }};stroke-dasharray:{{ s0.len }} 351.9"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s1.turn }}" style="stroke:{{ s1.color }};stroke-dasharray:{{ s1.len }} 351.9"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s2.turn }}" style="stroke:{{ s2.color }};stroke-dasharray:{{ s2.len }} 351.9"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s3.turn }}" style="stroke:{{ s3.color }};stroke-dasharray:{{ s3.len }} 351.9"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s4.turn }}" style="stroke:{{ s4.color }};stroke-dasharray:{{ s4.len }} 351.9"></circle>
+<circle class="seg" cx="66" cy="66" r="56" transform="{{ s5.turn }}" style="stroke:{{ s5.color }};stroke-dasharray:{{ s5.len }} 351.9"></circle>
+</svg>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2"><span style="font-size:24px;font-weight:800">{{ count }}</span><span style="font-size:11px;color:#4F5866">{{ countLabel }}</span></div>
+</div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<div style="display:flex;align-items:center;gap:6px;min-height:25px;font-size:12px"><span style="width:8px;height:8px;border-radius:99px;flex-shrink:0;background:{{ r.color }}"></span><span style="flex:1;color:#374151;white-space:nowrap">{{ r.name }}</span><span style="font-weight:800;white-space:nowrap">{{ r.short }}</span></div>
+</sc-for>
+<sc-if value="{{ isPlace }}" hint-placeholder-val="{{ false }}">
+<a href="Tempat.dc.html" style="min-height:44px;display:flex;align-items:center;font-size:12px;font-weight:700">Manage accounts</a>
+</sc-if>
+</div>
+</div>
+
+<div role="group" aria-label="Group the chart by" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:rgba(17,24,39,.05);border-radius:99px;padding:4px">
+<button onClick="{{ toGoal }}" aria-pressed="{{ isGoal }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-size:13px;font-weight:700;background:{{ goalBg }};color:{{ goalFg }}">By goal</button>
+<button onClick="{{ toPlace }}" aria-pressed="{{ isPlace }}" class="tap" style="min-height:44px;border:0;border-radius:99px;font-size:13px;font-weight:700;background:{{ placeBg }};color:{{ placeFg }}">By account</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:11px;color:#4F5866">
+<div>Free to use<div style="font-size:15px;font-weight:800;color:#111827">16.02M</div></div>
+<div style="border-left:1px solid rgba(17,24,39,.09);border-right:1px solid rgba(17,24,39,.09)">Committed<div style="font-size:15px;font-weight:800;color:#111827">300K</div></div>
+<div>Business<div style="font-size:15px;font-weight:800;color:#111827">500K</div></div>
+</div>
+</div>
+
+<div class="rise" style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;font-size:14px;font-weight:700;animation-delay:.14s">
+<a href="CheckIn.dc.html" class="tap shine" style="min-height:54px;display:flex;align-items:center;justify-content:center;border-radius:99px;background:linear-gradient(135deg,#1273DE,#0A4FA8);color:#FFFFFF;box-shadow:0 14px 28px rgba(10,95,194,.30)">Monthly check-in</a>
+<a href="Pindah.dc.html" class="card tap" style="min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:99px;color:#111827">Record transfer</a>
+</div>
+
+<div class="card rise" style="padding:18px 18px 4px;display:flex;flex-direction:column;animation-delay:.22s">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:4px"><span style="font-size:15px;font-weight:800">Target progress</span><span style="font-size:12px;color:#4F5866">0 of 3 reached</span></div>
+<div style="padding:14px 0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span><span style="display:block;font-size:14px;font-weight:700">Emergency fund</span><span style="display:block;font-size:12px;color:#4F5866">6.03M of 12M example target</span></span><span style="font-size:18px;font-weight:800;color:#0A4A99">50%</span></div>
+<div role="progressbar" aria-label="Emergency fund" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height:12px;background:#E3EFFD;border-radius:99px"><div class="grow shine" style="width:50%;height:12px;border-radius:99px;background:linear-gradient(90deg,#0A4FA8,#2BBEF0)"></div></div>
+</div>
+<div style="border-top:1px solid #EEF0F3;padding:14px 0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span><span style="display:block;font-size:14px;font-weight:700">Arisan</span><span style="display:block;font-size:12px;color:#4F5866">300K of 600K</span></span><span style="font-size:18px;font-weight:800;color:#0B6A5D">50%</span></div>
+<div role="progressbar" aria-label="Arisan" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100" style="height:12px;background:#E3F4F1;border-radius:99px"><div class="grow shine" style="width:50%;height:12px;border-radius:99px;background:linear-gradient(90deg,#0E8575,#35CDB5)"></div></div>
+</div>
+<div style="border-top:1px solid #EEF0F3;padding:14px 0;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span><span style="display:block;font-size:14px;font-weight:700">Business runway</span><span style="display:block;font-size:12px;color:#4F5866">1 of 3 months of costs</span></span><span style="font-size:18px;font-weight:800;color:#7A4A00">33%</span></div>
+<div role="progressbar" aria-label="Business runway" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" style="height:12px;background:#FCEFD5;border-radius:99px"><div class="grow shine" style="width:33%;height:12px;border-radius:99px;background:linear-gradient(90deg,#D98200,#FFBE4D)"></div></div>
+</div>
+</div>
+
+<a href="Update.dc.html" class="card rise tap" style="min-height:76px;box-sizing:border-box;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#111827;animation-delay:.36s">
+<span><span style="display:block;font-size:14px;font-weight:800">Daily budget</span><span style="display:block;font-size:12px;color:#4F5866">2.05M for 29 days · <span style="color:#0A5FC2;font-weight:700">Update</span></span></span>
+<span style="font-size:20px;font-weight:800">Rp70.7K</span></a>
+
+<div class="card rise" style="padding:18px;display:flex;flex-direction:column;gap:12px;animation-delay:.42s">
+<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800"><span>6-month trend</span><span style="color:#4F5866;font-weight:500;font-size:12px">in millions</span></div>
+<svg role="img" aria-label="Total trend in millions: June 9.8, July 10.7, August 11.6, September 12.9, October 14.2, November 16.8" width="100%" viewBox="0 0 312 130" style="display:block;overflow:visible">
+<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1273DE" stop-opacity=".30"></stop><stop offset="1" stop-color="#1273DE" stop-opacity="0"></stop></linearGradient></defs>
+<path class="fade" d="M18 62.4L73.2 57.1L128.4 51.8L183.6 44.1L238.8 36.5L294 21.2V110H18Z" fill="url(#ar)"></path>
+<path class="line" d="M18 62.4L73.2 57.1L128.4 51.8L183.6 44.1L238.8 36.5L294 21.2" fill="none" stroke="#0A5FC2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+<g class="fade" fill="#FFFFFF" stroke="#0A5FC2" stroke-width="2.5"><circle cx="18" cy="62.4" r="4"></circle><circle cx="73.2" cy="57.1" r="4"></circle><circle cx="128.4" cy="51.8" r="4"></circle><circle cx="183.6" cy="44.1" r="4"></circle><circle cx="238.8" cy="36.5" r="4"></circle><circle cx="294" cy="21.2" r="6" fill="#0A5FC2" stroke="#FFFFFF"></circle></g>
+<g font-size="11" font-weight="700" fill="#111827" text-anchor="middle"><text x="18" y="49">9.8</text><text x="73.2" y="44">10.7</text><text x="128.4" y="38">11.6</text><text x="183.6" y="31">12.9</text><text x="238.8" y="23">14.2</text><text x="294" y="7">16.8</text></g>
+<g font-size="11" fill="#4F5866" text-anchor="middle"><text x="18" y="127">Jun</text><text x="73.2" y="127">Jul</text><text x="128.4" y="127">Aug</text><text x="183.6" y="127">Sep</text><text x="238.8" y="127">Oct</text><text x="294" y="127">Nov</text></g>
+</svg>
+</div>
+</div>
+
+<nav aria-label="Main menu" class="glass" style="position:relative;margin:auto 16px 16px;border-radius:99px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;font-size:11px;font-weight:700;text-align:center">
+<a href="Main.dc.html" aria-current="page" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#E3EFFD;border-radius:99px;color:#0A4A99">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"></path></svg>Home</a>
+<a href="Alokasi.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v9l6.4 6.4"></path></svg>Allocation</a>
+<a href="CheckIn.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16.5 9.5"></path></svg>Check-in</a>
+<a href="Tempat.dc.html" class="tap" style="min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#4F5866">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"></rect><path d="M3 10h18M16 15h2"></path></svg>Accounts</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1360}}'>
+class Component extends DCLogic {
+state = { view:'goal', total:16820000 };
+componentDidMount() {
+if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+const from = 14150000, to = 16820000, dur = 1300;
+let start = null;
+const step = (now) => {
+if (start === null) start = now;
+const t = Math.min(1, (now - start) / dur);
+const eased = 1 - Math.pow(1 - t, 3);
+this.setState({ total: Math.round((from + (to - from) * eased) / 1000) * 1000 });
+if (t < 1) this.raf = requestAnimationFrame(step);
+};
+this.setState({ total: from });
+this.raf = requestAnimationFrame(step);
+}
+componentWillUnmount() { cancelAnimationFrame(this.raf); }
+renderVals() {
+const isGoal = this.state.view === 'goal';
+const dots = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const goals = [
+['Emergency fund',6030000,'36%','#0A5FC2'],
+['Investments',4180000,'25%','#3B9BF0'],
+['Savings',3760000,'22%','#52C8F2'],
+['Daily needs',2050000,'12%','#33415C'],
+['Business',500000,'3%','#F0A52E'],
+['Arisan',300000,'2%','#1FA893']
+];
+const places = [
+['Bibit',8590000,'51%','#0A5FC2'],
+['Bank Jago',3400000,'20%','#3B9BF0'],
+['Stockbit',3050000,'18%','#52C8F2'],
+['Nanovest',1130000,'7%','#33415C'],
+['BCA',650000,'4%','#9AA9C2']
+];
+const data = isGoal ? goals : places;
+const segs = {};
+let acc = 0;
+for (let i = 0; i < 6; i++) {
+const d = data[i];
+const share = d ? d[1] / 16820000 : 0;
+segs['s' + i] = {
+color: d ? d[3] : 'transparent',
+len: d ? Math.max(share * 351.9 - 2.5, 2).toFixed(1) : '0',
+turn: 'rotate(' + (acc * 360 - 90).toFixed(2) + ' 66 66)'
+};
+acc += share;
+}
+return {
+...segs,
+totalText: 'Rp' + dots(this.state.total),
+isGoal,
+isPlace: !isGoal,
+toGoal: () => this.setState({view:'goal'}),
+toPlace: () => this.setState({view:'place'}),
+goalBg: isGoal ? '#FFFFFF' : 'transparent',
+goalFg: isGoal ? '#0A4A99' : '#4F5866',
+placeBg: isGoal ? 'transparent' : '#FFFFFF',
+placeFg: isGoal ? '#4F5866' : '#0A4A99',
+rows: data.map((d) => ({ name:d[0], short: d[1] >= 1000000 ? String(Math.round(d[1] / 10000) / 100) + 'M' : (d[1] / 1000) + 'K', color:d[3] })),
+count: data.length,
+countLabel: isGoal ? 'goals' : 'accounts'
+};
+}
+}
+</script>
+</body>
+</html>
