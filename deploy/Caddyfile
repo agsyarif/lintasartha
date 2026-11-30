@@ -1,0 +1,11 @@
+# /etc/caddy/Caddyfile. Caddy mengurus sertifikat TLS (Let's Encrypt) otomatis.
+# Ganti lintas.example.com dengan domainmu (DNS A/AAAA harus sudah menunjuk ke VPS, port 80 dan 443 terbuka).
+lintas.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Backup harian Lintas Artha
+
+[Timer]
+# Setiap hari 02:17 waktu server; bila VPS mati saat itu, dijalankan begitu menyala lagi.
+OnCalendar=*-*-* 02:17:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

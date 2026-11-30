@@ -152,7 +152,7 @@ Satu milestone per giliran.
 | M3 | Goals, pockets, Accounts, seed dev | Membuat kantong sekaligus saldo opening; arsip ditolak jika saldo != 0 |
 | M4 | Check-in + ringkasan fase 1 | Full check-in tidak lengkap ditolak; edit saldo mengubah ringkasan |
 | M5 | Home | Dengan data fixture, angka sama dengan bagian 10 |
-| M6 | Export JSON, settings, deploy ke VPS (TLS, service manager, firewall, Postgres hanya localhost), panduan backup `pg_dump` terenkripsi disimpan di luar VPS | Berjalan di VPS dengan role `app_user` (tanpa `DATABASE_URL_ADMIN` di env proses app); restore backup pernah dicoba |
+| M6 | Export JSON (`/api/export`), settings, deploy ke VPS (TLS, service manager, firewall, Postgres hanya localhost), panduan backup `pg_dump` terenkripsi disimpan di luar VPS | Berjalan di VPS dengan role `app_user` (tanpa `DATABASE_URL_ADMIN` di env proses app); restore backup pernah dicoba |
 
 **Urutan:** M0 sampai M9 berurutan, satu milestone per giliran, tanpa gerbang waktu. Setelah M6 (deploy), perubahan skema fase 2 dibuat sebagai migrasi baru (`002_...`), bukan mengubah `001_domain.sql`.
 

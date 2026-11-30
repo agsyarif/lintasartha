@@ -6,7 +6,6 @@ import { card, glass, primaryButton } from "./ui";
 import { CountUp } from "./home/count-up";
 import { HomeDonut, type SliceData } from "./home/home-donut";
 import { TrendChart } from "./home/trend-chart";
-import { SignOutButton } from "./sign-out-button";
 
 const TARGET_STYLE = {
   personal: { text: "#0A4A99", track: "#E3EFFD", bar: "linear-gradient(90deg,#0A4FA8,#2BBEF0)" },
@@ -31,9 +30,14 @@ export default async function Home() {
   if (v.isEmpty) {
     return (
       <>
-        <header>
-          <h1 className="text-lg font-extrabold">Lintas Artha</h1>
-          <p className="text-xs text-[#4F5866]">Not verified yet</p>
+        <header className="flex min-h-11 items-center justify-between">
+          <div>
+            <h1 className="text-lg font-extrabold">Lintas Artha</h1>
+            <p className="text-xs text-[#4F5866]">Not verified yet</p>
+          </div>
+          <Link href="/settings" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[#0A5FC2]">
+            Settings
+          </Link>
         </header>
         <section className={`${card} flex flex-col gap-3 p-5`}>
           <h2 className="text-base font-extrabold">Welcome</h2>
@@ -44,7 +48,6 @@ export default async function Home() {
             Add your first pocket
           </Link>
         </section>
-        <SignOutButton />
       </>
     );
   }
@@ -61,9 +64,14 @@ export default async function Home() {
 
   return (
     <>
-      <header className="rise flex min-h-11 flex-col justify-center">
-        <h1 className="text-lg font-extrabold">Lintas Artha</h1>
-        <p className="text-xs text-[#4F5866]">{sub}</p>
+      <header className="rise flex min-h-11 items-center justify-between">
+        <div>
+          <h1 className="text-lg font-extrabold">Lintas Artha</h1>
+          <p className="text-xs text-[#4F5866]">{sub}</p>
+        </div>
+        <Link href="/settings" className="flex min-h-11 items-center rounded-full px-3 text-sm font-bold text-[#0A5FC2]">
+          Settings
+        </Link>
       </header>
 
       <section className={`${glass} rise flex flex-col gap-4 p-5`} style={{ animationDelay: ".06s" }}>
@@ -144,7 +152,6 @@ export default async function Home() {
         <TrendChart points={v.trend} />
       </section>
 
-      <SignOutButton />
     </>
   );
 }

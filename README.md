@@ -27,3 +27,10 @@ Prasyarat: Node.js LTS, pnpm, klien `psql`, Docker (atau binary Postgres lokal s
 ## Data dev (M3)
 - `pnpm db:pull` menghasilkan `src/server/db/schema.ts` dari database yang sudah dimigrasi (butuh `DATABASE_URL_ADMIN`). Jangan `drizzle-kit push`.
 - `pnpm db:seed -- email@kamu.com` mengisi akun dengan data **rekaan** dari `tests/fixtures/november.json` (login Google sekali dulu agar user ada). Hanya untuk dev; menolak menimpa data.
+
+## Deploy ke VPS (M6)
+Panduan lengkap, termasuk backup terenkripsi dan uji pulih: [`deploy/README.md`](deploy/README.md). Ringkasnya:
+- `pnpm release` membuat folder `release/` (Next standalone) yang dijalankan dengan `node release/server.js`.
+- `deploy/deploy.sh` = tarik kode, build, backup, migrasi, ganti rilis, restart, cek kesehatan.
+- `scripts/backup.sh` dan `scripts/restore-test.sh`: backup `pg_dump` terenkripsi (age) dan uji pulih.
+- Settings (`/settings`) berisi unduh data JSON (`/api/export`) dan sign out.
