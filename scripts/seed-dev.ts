@@ -55,10 +55,10 @@ try {
   await db.query(`select set_config('app.user_id', $1, true)`, [userId]);
 
   const goalIds = new Map<string, string>();
-  for (const [name, g] of Object.entries(goals)) {
+  for (const [index, [name, g]] of Object.entries(goals).entries()) {
     const r = await db.query(
-      `insert into public.goals (name, color, target_amount, target_months, is_committed) values ($1,$2,$3,$4,$5) returning id`,
-      [name, g.color, g.target_amount ?? null, g.target_months ?? null, g.committed ?? false],
+      `insert into public.goals (name, color, target_amount, target_months, is_committed, sort_order) values ($1,$2,$3,$4,$5,$6) returning id`,
+      [name, g.color, g.target_amount ?? null, g.target_months ?? null, g.committed ?? false, index],
     );
     goalIds.set(name, r.rows[0].id);
   }

@@ -23,7 +23,7 @@ export interface Portfolio {
 
 // Semua pembacaan lewat transaksi withUser: RLS membatasi ke user yang login.
 export async function loadPortfolio(tx: Tx): Promise<Portfolio> {
-  const goalRows = await tx.select().from(goals).orderBy(goals.sortOrder, goals.name);
+  const goalRows = await tx.select().from(goals).orderBy(goals.sortOrder, goals.createdAt, goals.name);
   const pocketRows = await tx.select().from(pockets).orderBy(pockets.sortOrder, pockets.platform, pockets.name);
 
   const goalList: GoalRow[] = goalRows.map((g) => ({

@@ -25,3 +25,19 @@ body {
   color: var(--foreground);
   font-feature-settings: "tnum";
 }
+
+/* Animasi (SPEC bagian 7). Semua dimatikan saat prefers-reduced-motion. */
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.seg { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); animation: seg 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s backwards; }
+.grow { transform-origin: left center; animation: grow 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s backwards; }
+.line { stroke-dasharray: 420; animation: draw 1.6s ease-out 0.8s backwards; }
+.fade { animation: fade 0.8s ease 1.5s backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes seg { from { stroke-dasharray: 0 351.9; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rise, .seg, .grow, .line, .fade { animation: none; }
+  .seg { transition: none; }
+}

@@ -83,3 +83,16 @@ export function formatDateLabel(date: string): string {
   const { y, m, d } = parse(date);
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
+
+/** "2026-10-26" -> "26 Oct". */
+export function formatDayMonth(date: string): string {
+  const { m, d } = parse(date);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+/** "2026-10" -> "Oct". */
+export function formatMonthShort(month: string): string {
+  const m = Number(/^\d{4}-(\d{2})$/.exec(month)?.[1]);
+  if (!m || m < 1 || m > 12) throw new Error(`Bulan tidak valid: ${month}`);
+  return MONTHS[m - 1];
+}

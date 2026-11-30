@@ -8,6 +8,9 @@ import { ServiceError } from "./errors";
 // user_id tidak pernah ditulis di sini: default kolom (app_user_id()) mengisinya dari konteks transaksi.
 
 export async function createGoal(tx: Tx, input: GoalInput): Promise<string> {
+  // Urutan tampil = urutan pembuatan: goal baru mendapat sort_order berikutnya.
+  const next = await tx.execute(sql`select coalesce(max(sort_order) + 1, 0)::int as next from public.goals`);
+  const sortOrder = (next.rows[0] as { next: number }).next;
   const [row] = await tx
     .insert(goals)
     .values({
@@ -17,6 +20,7 @@ export async function createGoal(tx: Tx, input: GoalInput): Promise<string> {
       targetMonths: input.targetMonths,
       dueDate: input.dueDate,
       isCommitted: input.isCommitted,
+      sortOrder,
     })
     .returning({ id: goals.id });
   return row.id;

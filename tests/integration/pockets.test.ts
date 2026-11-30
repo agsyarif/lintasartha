@@ -153,8 +153,19 @@ describe("goals", () => {
       ),
     ).rejects.toThrow();
   });
+  it("goal tampil menurut urutan pembuatan, bukan alfabet", async () => {
+    const mkGoal = (name: string) =>
+      asB((tx) => createGoal(tx, { name, color: "#0A5FC2", targetAmount: null, targetMonths: null, dueDate: null, isCommitted: false }));
+    await mkGoal("Zebra");
+    await mkGoal("Mango");
+    await mkGoal("Apple");
+    const names = (await asB(loadPortfolio)).goals.map((g) => g.name);
+    expect(names).toEqual(["Zebra", "Mango", "Apple"]);
+  });
   it("portofolio B kosong walau A punya banyak data", async () => {
     const p = await asB(loadPortfolio);
-    expect([p.goals.length, p.pockets.length, p.estimates.size]).toEqual([0, 0, 0]);
+    expect(p.pockets.length).toBe(0);
+    expect(p.estimates.size).toBe(0);
+    expect(p.goals.map((g) => g.name)).not.toContain("Emergency fund");
   });
 });
