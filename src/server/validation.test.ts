@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPocketSchema, goalSchema, optionalPositiveRupiah, rupiah, updatePocketSchema } from "./validation";
+import { checkinSchema, createPocketSchema, goalSchema, optionalPositiveRupiah, rupiah, updatePocketSchema } from "./validation";
 
 const uuid = "a0000000-0000-4000-8000-0000000000a1";
 
@@ -76,5 +76,28 @@ describe("goalSchema", () => {
     expect(goalSchema.safeParse({ ...g, dueDate: "2026-13-40" }).success).toBe(false);
     expect(goalSchema.safeParse({ ...g, color: "biru" }).success).toBe(false);
     expect(goalSchema.parse({ ...g, dueDate: "2027-02-10", isCommitted: "on" })).toMatchObject({ dueDate: "2027-02-10", isCommitted: true });
+  });
+});
+
+describe("checkinSchema", () => {
+  const p1 = "a0000000-0000-4000-8000-0000000000a1";
+  const p2 = "a0000000-0000-4000-8000-0000000000a2";
+
+  it("mengumpulkan saldo dari field balance.<id>, mengabaikan field lain", () => {
+    const r = checkinSchema.parse({ [`balance.${p1}`]: "1,200,000", [`balance.${p2}`]: "0", id: "x", userId: p1 });
+    expect(r.balances).toEqual({ [p1]: 1_200_000, [p2]: 0 });
+  });
+  it("saldo kosong, desimal, negatif ditolak per field", () => {
+    for (const bad of ["", "1.5", "-1", "abc"]) {
+      const r = checkinSchema.safeParse({ [`balance.${p1}`]: bad });
+      expect(r.success, bad).toBe(false);
+      expect(r.error?.issues[0].path).toEqual([`balance.${p1}`]);
+    }
+  });
+  it("id kantong yang bukan uuid ditolak", () => {
+    expect(checkinSchema.safeParse({ "balance.123": "5" }).success).toBe(false);
+  });
+  it("tanpa satu pun saldo ditolak", () => {
+    expect(checkinSchema.safeParse({}).success).toBe(false);
   });
 });

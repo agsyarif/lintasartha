@@ -59,6 +59,35 @@ export const updatePocketSchema = z.object({
 });
 export type UpdatePocketInput = z.infer<typeof updatePocketSchema>;
 
+/**
+ * Form check-in: field `balance.<pocketId>` berisi saldo; `id` (opsional) untuk edit.
+ * Setiap saldo wajib diisi dan berupa rupiah utuh >= 0. Kunci lain diabaikan.
+ */
+export const checkinSchema = z.record(z.string(), z.string()).transform((values, ctx) => {
+  const balances: Record<string, number> = {};
+  for (const [key, raw] of Object.entries(values)) {
+    if (!key.startsWith("balance.")) continue;
+    const pocketId = key.slice("balance.".length);
+    const parsed = rupiah.safeParse(raw);
+    if (!z.uuid().safeParse(pocketId).success) {
+      ctx.addIssue({ code: "custom", path: [key], message: "Unknown pocket" });
+    } else if (!parsed.success) {
+      ctx.addIssue({
+        code: "custom",
+        path: [key],
+        message: raw.trim() === "" ? "Enter a balance" : (parsed.error.issues[0]?.message ?? "Invalid amount"),
+      });
+    } else {
+      balances[pocketId] = parsed.data;
+    }
+  }
+  if (Object.keys(balances).length === 0 && ctx.issues.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["form"], message: "There are no balances to save" });
+  }
+  return { id: values.id as string | undefined, balances };
+});
+export type CheckinInput = z.output<typeof checkinSchema>;
+
 export const idSchema = z.object({ id: z.uuid() });
 
 export const goalSchema = z

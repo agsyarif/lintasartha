@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Fase 1 sampai M3: Home dan Accounts. Check-in ditambah di M4, Allocation di fase 2.
+// Fase 1: Home, Check-in, Accounts. Allocation ditambah di fase 2.
 const items = [
   { href: "/", label: "Home" },
+  { href: "/check-in", label: "Check-in" },
   { href: "/accounts", label: "Accounts" },
 ];
 
@@ -14,7 +15,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main menu"
-      className="sticky bottom-4 mx-4 mt-auto grid grid-cols-2 gap-1 rounded-full border border-white bg-white/65 p-1.5 text-[11px] font-bold backdrop-blur-[26px] backdrop-saturate-150 shadow-[0_0_0_1px_rgba(17,24,39,.04),0_22px_48px_rgba(10,95,194,.12)]"
+      className="sticky bottom-4 mx-4 mt-auto grid grid-cols-3 gap-1 rounded-full border border-white bg-white/65 p-1.5 text-[11px] font-bold backdrop-blur-[26px] backdrop-saturate-150 shadow-[0_0_0_1px_rgba(17,24,39,.04),0_22px_48px_rgba(10,95,194,.12)]"
     >
       {items.map((it) => (
         <Link

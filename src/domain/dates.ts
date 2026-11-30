@@ -75,3 +75,11 @@ export function monthsUntil(today: string, dueDate: string): number {
   const d = parse(dueDate);
   return Math.max(1, (d.y - t.y) * 12 + (d.m - t.m));
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-11-26" -> "26 Nov 2026". */
+export function formatDateLabel(date: string): string {
+  const { y, m, d } = parse(date);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
