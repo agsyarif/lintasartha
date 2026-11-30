@@ -12,3 +12,4 @@ backups/
 *.tsbuildinfo
 next-env.d.ts
 .pnpm-debug.log*
+.drizzle-pull/

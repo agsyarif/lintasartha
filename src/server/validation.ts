@@ -1,0 +1,115 @@
+import { z } from "zod";
+
+// Rupiah utuh. Titik/koma pemisah ribuan dibuang hanya untuk koma dan spasi; titik ditolak
+// (di UI berformat Inggris titik = desimal, dan "1.5" tidak boleh diam-diam jadi 15).
+export const MAX_RUPIAH = 9_000_000_000_000;
+
+const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+
+const rupiahString = z
+  .string()
+  .transform((s) => s.replace(/[,\s]/g, ""))
+  .pipe(z.string().regex(/^\d+$/, "Use whole rupiah, for example 1500000"))
+  .transform(Number)
+  .pipe(z.number().int().max(MAX_RUPIAH, "That amount is too large"));
+
+export const rupiah = rupiahString.refine((n) => n >= 0);
+export const positiveRupiah = rupiahString.refine((n) => n > 0, "Must be more than 0");
+export const optionalPositiveRupiah = z.preprocess(emptyToUndefined, positiveRupiah.optional());
+
+const text = (label: string, max = 40) =>
+  z.string().trim().min(1, `${label} is required`).max(max, `${label} is too long`);
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a color like #0A5FC2");
+const checkbox = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());
+
+export const pocketGroupSchema = z.enum(["personal", "business"]);
+export const pocketKindSchema = z.enum(["daily", "cash", "investment"]);
+
+const NEW_GOAL = "new";
+
+export const createPocketSchema = z
+  .object({
+    platform: text("Account"),
+    name: text("Pocket name"),
+    goalId: z.union([z.uuid(), z.literal(NEW_GOAL)]),
+    newGoalName: z.preprocess(emptyToUndefined, text("Goal name").optional()),
+    group: pocketGroupSchema,
+    kind: pocketKindSchema,
+    monthlyLimit: optionalPositiveRupiah,
+    openingBalance: rupiah,
+  })
+  .superRefine((v, ctx) => {
+    if (v.goalId === NEW_GOAL && !v.newGoalName) {
+      ctx.addIssue({ code: "custom", path: ["newGoalName"], message: "Name the new goal" });
+    }
+    // Sama dengan check di DB: hanya kind cash boleh di grup business.
+    if (v.kind !== "cash" && v.group !== "personal") {
+      ctx.addIssue({ code: "custom", path: ["group"], message: "Daily and investment pockets are personal only" });
+    }
+  });
+export type CreatePocketInput = z.infer<typeof createPocketSchema>;
+
+export const updatePocketSchema = z.object({
+  id: z.uuid(),
+  platform: text("Account"),
+  name: text("Pocket name"),
+  goalId: z.uuid(),
+  monthlyLimit: optionalPositiveRupiah,
+});
+export type UpdatePocketInput = z.infer<typeof updatePocketSchema>;
+
+export const idSchema = z.object({ id: z.uuid() });
+
+export const goalSchema = z
+  .object({
+    name: text("Goal name"),
+    color: hexColor.default("#0A5FC2"),
+    targetType: z.enum(["none", "amount", "months"]),
+    targetAmount: optionalPositiveRupiah,
+    targetMonths: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1).max(120).optional(),
+    ),
+    dueDate: z.preprocess(emptyToUndefined, z.iso.date().optional()),
+    isCommitted: checkbox,
+  })
+  .superRefine((v, ctx) => {
+    if (v.targetType === "amount" && v.targetAmount === undefined) {
+      ctx.addIssue({ code: "custom", path: ["targetAmount"], message: "Enter the target amount" });
+    }
+    if (v.targetType === "months" && v.targetMonths === undefined) {
+      ctx.addIssue({ code: "custom", path: ["targetMonths"], message: "Enter the number of months" });
+    }
+  })
+  .transform((v) => ({
+    name: v.name,
+    color: v.color,
+    targetAmount: v.targetType === "amount" ? (v.targetAmount ?? null) : null,
+    targetMonths: v.targetType === "months" ? (v.targetMonths ?? null) : null,
+    dueDate: v.dueDate ?? null,
+    isCommitted: v.isCommitted,
+  }));
+export type GoalInput = z.output<typeof goalSchema>;
+
+export type ActionState = {
+  error?: string;
+  fieldErrors?: Record<string, string>;
+  values?: Record<string, string>;
+};
+
+/** Mengubah hasil zod yang gagal menjadi state yang bisa dirender form. */
+export function toFieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".") || "form";
+    out[key] ??= issue.message;
+  }
+  return out;
+}
+
+export function formValues(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of formData.entries()) if (typeof v === "string") out[k] = v;
+  return out;
+}

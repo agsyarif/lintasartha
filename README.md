@@ -23,3 +23,7 @@ Prasyarat: Node.js LTS, pnpm, klien `psql`, Docker (atau binary Postgres lokal s
 2. Di Google Cloud Console (OAuth client, tipe Web), isi Authorized redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google` (dev: `http://localhost:3000/api/auth/callback/google`).
 3. `docker compose up -d db`, `pnpm db:migrate`, lalu `pnpm dev`.
 4. App menolak start jika `DATABASE_URL` memakai role superuser, BYPASSRLS, atau pemilik tabel.
+
+## Data dev (M3)
+- `pnpm db:pull` menghasilkan `src/server/db/schema.ts` dari database yang sudah dimigrasi (butuh `DATABASE_URL_ADMIN`). Jangan `drizzle-kit push`.
+- `pnpm db:seed -- email@kamu.com` mengisi akun dengan data **rekaan** dari `tests/fixtures/november.json` (login Google sekali dulu agar user ada). Hanya untuk dev; menolak menimpa data.

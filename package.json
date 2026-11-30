@@ -11,7 +11,9 @@
     "test": "vitest run",
     "db:test": "bash scripts/db-test.sh",
     "db:migrate": "bash scripts/migrate.sh",
-    "test:integration": "vitest run --config vitest.integration.config.mts"
+    "test:integration": "vitest run --config vitest.integration.config.mts",
+    "db:pull": "bash scripts/db-pull.sh",
+    "db:seed": "node scripts/seed-dev.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.28",

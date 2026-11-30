@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Dihasilkan oleh `pnpm db:pull`.
+    "src/server/db/schema.ts",
   ]),
 ]);
 
