@@ -34,3 +34,18 @@ export function dailyBudget(args: {
   const free = Math.max(0, args.dailyEstimate - args.pendingAllocation);
   return { days, perDay: Math.floor(free / days) };
 }
+
+/**
+ * Quick update: "bisa dipakai per hari" dari saldo semua kantong daily.
+ * `available` bisa negatif (alokasi yang belum dipindah lebih besar dari saldo): `short` = true.
+ */
+export function quickUpdateBudget(args: {
+  dailyTotal: number;
+  pendingAllocation: number;
+  today: string;
+  paydayDay: number;
+}): { days: number; perDay: number; available: number; short: boolean } {
+  const days = daysBetween(args.today, nextPayday(args.today, args.paydayDay));
+  const available = args.dailyTotal - args.pendingAllocation;
+  return { days, perDay: Math.floor(Math.max(0, available) / days), available, short: available < 0 };
+}

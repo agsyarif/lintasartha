@@ -79,8 +79,19 @@ export async function loadPortfolio(tx: Tx): Promise<Portfolio> {
   };
 }
 
-/** Zona waktu user; default Asia/Jakarta bila baris user_settings belum ada (fase 1). */
+export interface UserSettingsRow {
+  paydayDay: number;
+  timezone: string;
+}
+
+/** Pengaturan user; default (gajian tanggal 25, Asia/Jakarta) bila baris user_settings belum ada. */
+export async function loadSettings(tx: Tx): Promise<UserSettingsRow> {
+  const res = await tx.execute(sql`select payday_day, timezone from public.user_settings limit 1`);
+  const row = res.rows[0] as { payday_day: number; timezone: string } | undefined;
+  return { paydayDay: row?.payday_day ?? 25, timezone: row?.timezone ?? "Asia/Jakarta" };
+}
+
+/** Zona waktu user (default Asia/Jakarta). */
 export async function loadTimezone(tx: Tx): Promise<string> {
-  const res = await tx.execute(sql`select timezone from public.user_settings limit 1`);
-  return (res.rows[0] as { timezone?: string } | undefined)?.timezone ?? "Asia/Jakarta";
+  return (await loadSettings(tx)).timezone;
 }

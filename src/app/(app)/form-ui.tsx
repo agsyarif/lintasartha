@@ -27,11 +27,11 @@ export function Field({
   );
 }
 
-export function SubmitButton({ children, pendingText, variant = "primary" }: { children: React.ReactNode; pendingText?: string; variant?: "primary" | "danger" }) {
+export function SubmitButton({ children, pendingText, variant = "primary", disabled = false }: { children: React.ReactNode; pendingText?: string; variant?: "primary" | "danger"; disabled?: boolean }) {
   const { pending } = useFormStatus();
   const cls = variant === "danger" ? `${secondaryButton} text-[#991B1B]` : primaryButton;
   return (
-    <button type="submit" disabled={pending} className={cls}>
+    <button type="submit" disabled={pending || disabled} className={cls}>
       {pending ? (pendingText ?? "Saving…") : children}
     </button>
   );

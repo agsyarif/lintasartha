@@ -1,8 +1,18 @@
 // Kesalahan aturan bisnis dengan pesan yang aman ditampilkan ke user (bahasa Inggris sederhana).
 export class ServiceError extends Error {
   constructor(
-    public readonly code: "NOT_FOUND" | "NON_ZERO_BALANCE" | "ALREADY_ARCHIVED" | "DUPLICATE" | "INVALID",
+    public readonly code:
+      | "NOT_FOUND"
+      | "NON_ZERO_BALANCE"
+      | "ALREADY_ARCHIVED"
+      | "DUPLICATE"
+      | "INVALID"
+      | "NOT_ALLOWED"
+      | "NEEDS_CONFIRMATION"
+      | "BEFORE_OPENING",
     message: string,
+    /** Nama field form yang bermasalah (pesan ditampilkan di bawah field itu). */
+    public readonly field?: string,
   ) {
     super(message);
     this.name = "ServiceError";

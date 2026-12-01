@@ -88,6 +88,57 @@ export const checkinSchema = z.record(z.string(), z.string()).transform((values,
 });
 export type CheckinInput = z.output<typeof checkinSchema>;
 
+const INCOME_SOURCES = ["salary", "freelance", "arisan", "other"] as const;
+export type IncomeSource = (typeof INCOME_SOURCES)[number];
+
+const OUTSIDE = "outside";
+const pocketRef = z.union([z.uuid(), z.literal(OUTSIDE)], { error: "Choose a pocket or Outside" });
+
+/** Form transfer: `from`/`to` = id kantong atau "outside" (pemasukan/uang keluar). */
+export const movementSchema = z
+  .object({
+    amount: positiveRupiah,
+    from: pocketRef,
+    to: pocketRef,
+    incomeSource: z.preprocess(emptyToUndefined, z.enum(INCOME_SOURCES).optional()),
+    alreadyIncluded: z.preprocess(emptyToUndefined, z.enum(["yes", "no"]).optional()),
+    note: z.preprocess(emptyToUndefined, z.string().trim().max(200, "Note is too long").optional()),
+  })
+  .superRefine((v, ctx) => {
+    if (v.from === OUTSIDE && v.to === OUTSIDE) {
+      ctx.addIssue({ code: "custom", path: ["to"], message: "Choose a pocket for at least one side" });
+    }
+    if (v.from !== OUTSIDE && v.from === v.to) {
+      ctx.addIssue({ code: "custom", path: ["to"], message: "From and To cannot be the same" });
+    }
+  })
+  .transform((v) => ({
+    amount: v.amount,
+    from: v.from === OUTSIDE ? null : v.from,
+    to: v.to === OUTSIDE ? null : v.to,
+    incomeSource: v.incomeSource,
+    alreadyIncluded: v.alreadyIncluded === undefined ? undefined : v.alreadyIncluded === "yes",
+    note: v.note,
+    /** Tanggal pilihan sendiri belum ada di UI (dipakai M9: "Add a missing transfer"). */
+    occurredAt: undefined as Date | undefined,
+  }));
+export type MovementInput = z.output<typeof movementSchema>;
+
+const validTimezone = (tz: string) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const settingsSchema = z.object({
+  paydayDay: z.coerce.number({ error: "Enter a day from 1 to 28" }).int("Enter a whole day").min(1, "Enter a day from 1 to 28").max(28, "Enter a day from 1 to 28"),
+  timezone: z.string().trim().min(1, "Choose a time zone").refine(validTimezone, "Unknown time zone"),
+});
+export type SettingsInput = z.output<typeof settingsSchema>;
+
 export const idSchema = z.object({ id: z.uuid() });
 
 export const goalSchema = z

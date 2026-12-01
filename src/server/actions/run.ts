@@ -19,7 +19,12 @@ export async function runAction<T, R = unknown>(
     const result = await withUser((tx) => work(tx, parsed.data));
     return { ok: true, result };
   } catch (err) {
-    if (err instanceof ServiceError) return { ok: false, state: { error: err.message, values } };
+    if (err instanceof ServiceError) {
+      return {
+        ok: false,
+        state: err.field ? { fieldErrors: { [err.field]: err.message }, values } : { error: err.message, values },
+      };
+    }
     if (err instanceof ZodError) return { ok: false, state: { fieldErrors: toFieldErrors(err), values } };
     if (err instanceof Error && err.message === "Unauthorized") throw err;
     const friendly = friendlyDbMessage(err);

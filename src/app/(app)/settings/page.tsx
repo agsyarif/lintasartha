@@ -1,10 +1,15 @@
 import Link from "next/link";
+import { withUser } from "@/server/db/with-user";
+import { loadSettings } from "@/server/queries/portfolio";
 import { getAppSession } from "@/server/session";
 import { card, hint, secondaryButton } from "../ui";
 import { SignOutButton } from "../sign-out-button";
+import { SettingsForm } from "./settings-form";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
+  const { saved } = await searchParams;
   const session = await getAppSession();
+  const settings = await withUser(loadSettings);
   return (
     <>
       <header className="flex items-center gap-3.5">
@@ -16,6 +21,17 @@ export default async function SettingsPage() {
           <p className="text-xs text-[#4F5866]">Signed in as {session?.email}</p>
         </div>
       </header>
+
+      {saved && (
+        <p role="status" className="rounded-2xl bg-[#E3F4F1] px-4 py-3 text-sm font-semibold text-[#0B6A5D]">
+          Settings saved.
+        </p>
+      )}
+
+      <section className={`${card} flex flex-col gap-3 p-5`}>
+        <h2 className="text-[15px] font-extrabold">Payday and time zone</h2>
+        <SettingsForm paydayDay={settings.paydayDay} timezone={settings.timezone} />
+      </section>
 
       <section className={`${card} flex flex-col gap-3 p-5`}>
         <h2 className="text-[15px] font-extrabold">Your data</h2>

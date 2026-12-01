@@ -101,8 +101,16 @@ export default async function Home() {
         </div>
       </section>
 
-      <Link href="/check-in" className={`${primaryButton} rise flex items-center justify-center`} style={{ animationDelay: ".14s" }}>
-        Monthly check-in
+      <div className="rise grid grid-cols-[3fr_2fr] gap-2.5 text-sm font-bold" style={{ animationDelay: ".14s" }}>
+        <Link href="/check-in" className={`${primaryButton} flex items-center justify-center`}>
+          Monthly check-in
+        </Link>
+        <Link href="/transfer" className={`${card} flex min-h-[54px] items-center justify-center rounded-full`}>
+          Record transfer
+        </Link>
+      </div>
+      <Link href="/quick-update" className="rise -mt-2 flex min-h-11 items-center justify-center text-sm font-bold text-[#0A5FC2]" style={{ animationDelay: ".18s" }}>
+        Quick update of daily balances
       </Link>
 
       {v.targets.length > 0 && (

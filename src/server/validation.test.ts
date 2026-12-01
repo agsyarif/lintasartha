@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkinSchema, createPocketSchema, goalSchema, optionalPositiveRupiah, rupiah, updatePocketSchema } from "./validation";
+import { checkinSchema, createPocketSchema, goalSchema, movementSchema, optionalPositiveRupiah, rupiah, settingsSchema, updatePocketSchema } from "./validation";
 
 const uuid = "a0000000-0000-4000-8000-0000000000a1";
 
@@ -99,5 +99,46 @@ describe("checkinSchema", () => {
   });
   it("tanpa satu pun saldo ditolak", () => {
     expect(checkinSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("movementSchema", () => {
+  const a = "a0000000-0000-4000-8000-0000000000a1";
+  const b = "a0000000-0000-4000-8000-0000000000a2";
+  const base = { amount: "600,000", from: a, to: b, incomeSource: "", alreadyIncluded: "", note: "" };
+
+  it("transfer biasa: id dipertahankan, kolom opsional kosong menjadi undefined", () => {
+    expect(movementSchema.parse(base)).toMatchObject({ amount: 600_000, from: a, to: b, incomeSource: undefined, alreadyIncluded: undefined, note: undefined });
+  });
+  it("'outside' menjadi null (pemasukan / uang keluar)", () => {
+    expect(movementSchema.parse({ ...base, from: "outside", incomeSource: "salary" })).toMatchObject({ from: null, to: b, incomeSource: "salary" });
+    expect(movementSchema.parse({ ...base, to: "outside" })).toMatchObject({ from: a, to: null });
+  });
+  it("outside di dua sisi dan asal = tujuan ditolak", () => {
+    expect(movementSchema.safeParse({ ...base, from: "outside", to: "outside" }).success).toBe(false);
+    expect(movementSchema.safeParse({ ...base, to: a }).success).toBe(false);
+  });
+  it("jumlah harus rupiah utuh > 0; id harus uuid atau outside; sumber harus dikenal", () => {
+    for (const bad of [{ amount: "0" }, { amount: "-5" }, { amount: "1.5" }, { amount: "" }, { from: "bukan-uuid" }, { to: "" }, { incomeSource: "gift" }, { alreadyIncluded: "maybe" }]) {
+      expect(movementSchema.safeParse({ ...base, ...bad }).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+  it("alreadyIncluded yes/no menjadi boolean; user_id dari client diabaikan", () => {
+    expect(movementSchema.parse({ ...base, alreadyIncluded: "yes" }).alreadyIncluded).toBe(true);
+    expect(movementSchema.parse({ ...base, alreadyIncluded: "no" }).alreadyIncluded).toBe(false);
+    expect(movementSchema.parse({ ...base, userId: a, occurredAt: "2020-01-01" })).not.toHaveProperty("userId");
+    expect(movementSchema.parse({ ...base, occurredAt: "2020-01-01" }).occurredAt).toBeUndefined();
+  });
+  it("catatan dibatasi 200 karakter", () => {
+    expect(movementSchema.safeParse({ ...base, note: "x".repeat(201) }).success).toBe(false);
+  });
+});
+
+describe("settingsSchema", () => {
+  it("tanggal gajian 1-28 dan zona waktu IANA", () => {
+    expect(settingsSchema.parse({ paydayDay: "25", timezone: "Asia/Jakarta" })).toEqual({ paydayDay: 25, timezone: "Asia/Jakarta" });
+    for (const bad of [{ paydayDay: "0" }, { paydayDay: "29" }, { paydayDay: "" }, { paydayDay: "x" }, { paydayDay: "1.5" }, { timezone: "Mars/Olympus" }, { timezone: "" }]) {
+      expect(settingsSchema.safeParse({ paydayDay: "25", timezone: "Asia/Jakarta", ...bad }).success, JSON.stringify(bad)).toBe(false);
+    }
   });
 });

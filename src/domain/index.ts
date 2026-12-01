@@ -9,3 +9,4 @@ export * from "./trend";
 export * from "./summary";
 export * from "./checkin";
 export * from "./home-view";
+export * from "./movements";
