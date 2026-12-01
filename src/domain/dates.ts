@@ -96,3 +96,23 @@ export function formatMonthShort(month: string): string {
   if (!m || m < 1 || m > 12) throw new Error(`Bulan tidak valid: ${month}`);
   return MONTHS[m - 1];
 }
+
+/**
+ * Jendela periode alokasi: dari tanggal gajian bulan `period` ("YYYY-MM") sampai SEBELUM
+ * tanggal gajian bulan berikutnya. Mis. ("2026-11", 25) -> 2026-11-25 s/d 2026-12-25 (tidak termasuk).
+ */
+export function periodWindow(period: string, paydayDay: number): { start: string; end: string } {
+  checkPayday(paydayDay);
+  const m = /^(\d{4})-(\d{2})$/.exec(period);
+  if (!m) throw new Error(`Periode tidak valid: ${period}`);
+  let y = Number(m[1]);
+  let mo = Number(m[2]);
+  if (mo < 1 || mo > 12) throw new Error(`Periode tidak valid: ${period}`);
+  const start = `${pad(y, 4)}-${pad(mo)}-${pad(paydayDay)}`;
+  mo += 1;
+  if (mo === 13) {
+    mo = 1;
+    y += 1;
+  }
+  return { start, end: `${pad(y, 4)}-${pad(mo)}-${pad(paydayDay)}` };
+}

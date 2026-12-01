@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { checkinSchema, createPocketSchema, goalSchema, movementSchema, optionalPositiveRupiah, rupiah, settingsSchema, updatePocketSchema } from "./validation";
+import {
+  addItemSchema, checkinSchema, confirmSalarySchema, createPocketSchema, deleteItemSchema, freelanceSchema, goalSchema,
+  inlineTransferSchema, movementSchema, optionalPositiveRupiah, rupiah, settingsSchema, tickItemSchema, updateItemSchema, updatePocketSchema,
+} from "./validation";
 
 const uuid = "a0000000-0000-4000-8000-0000000000a1";
 
@@ -140,5 +143,64 @@ describe("settingsSchema", () => {
     for (const bad of [{ paydayDay: "0" }, { paydayDay: "29" }, { paydayDay: "" }, { paydayDay: "x" }, { paydayDay: "1.5" }, { timezone: "Mars/Olympus" }, { timezone: "" }]) {
       expect(settingsSchema.safeParse({ paydayDay: "25", timezone: "Asia/Jakarta", ...bad }).success, JSON.stringify(bad)).toBe(false);
     }
+  });
+});
+
+describe("skema alokasi", () => {
+  const a = "a0000000-0000-4000-8000-0000000000a1";
+  const b = "a0000000-0000-4000-8000-0000000000a2";
+  const c = "a0000000-0000-4000-8000-0000000000a3";
+
+  it("addItemSchema: nominal atau top-up, step 1/2, asal != tujuan, scope default 'month'", () => {
+    const base = { step: "2", from: a, to: b, amount: "200,000", topup: "", scope: "" };
+    expect(addItemSchema.parse({ ...base, scope: undefined })).toEqual({ step: 2, fromId: a, toId: b, amount: 200_000, topup: false, scope: "month" });
+    expect(addItemSchema.parse({ ...base, scope: "template" }).scope).toBe("template");
+    // top-up: nominal diabaikan
+    expect(addItemSchema.parse({ ...base, topup: "on", amount: "999", scope: "month" })).toMatchObject({ topup: true, amount: undefined });
+    for (const bad of [{ step: "3" }, { to: a }, { amount: "" }, { amount: "0" }, { amount: "1.5" }, { from: "x" }, { scope: "forever" }]) {
+      expect(addItemSchema.safeParse({ ...base, scope: "month", ...bad }).success, JSON.stringify(bad)).toBe(false);
+    }
+  });
+
+  it("updateItemSchema dan deleteItemSchema: id uuid, nominal > 0, scope terbatas", () => {
+    expect(updateItemSchema.parse({ id: a, amount: "250000", scope: "template" })).toEqual({ id: a, amount: 250_000, scope: "template" });
+    expect(updateItemSchema.safeParse({ id: a, amount: "0" }).success).toBe(false);
+    expect(updateItemSchema.safeParse({ id: "x", amount: "1" }).success).toBe(false);
+    expect(deleteItemSchema.parse({ id: a })).toEqual({ id: a, scope: "month" });
+    expect(deleteItemSchema.safeParse({ id: a, scope: "all" }).success).toBe(false);
+  });
+
+  it("tickItemSchema: nominal opsional, jawaban yes/no menjadi boolean", () => {
+    expect(tickItemSchema.parse({ id: a, amount: "", alreadyIncluded: "" })).toEqual({ id: a, amount: undefined, alreadyIncluded: undefined });
+    expect(tickItemSchema.parse({ id: a, amount: "230,000", alreadyIncluded: "yes" })).toEqual({ id: a, amount: 230_000, alreadyIncluded: true });
+    expect(tickItemSchema.safeParse({ id: a, amount: "-1" }).success).toBe(false);
+  });
+
+  it("confirmSalarySchema", () => {
+    expect(confirmSalarySchema.parse({ amount: "5,000,000", toId: a, alreadyIncluded: "no" })).toEqual({ amount: 5_000_000, toId: a, alreadyIncluded: false });
+    expect(confirmSalarySchema.safeParse({ amount: "5000000", toId: "x" }).success).toBe(false);
+    expect(confirmSalarySchema.safeParse({ amount: "0", toId: a }).success).toBe(false);
+  });
+
+  it("freelanceSchema: tiga kantong berbeda, dana darurat opsional", () => {
+    const base = { amount: "2000000", freelanceId: a, reserveId: b, selfId: c, emergencyId: "", emergencyAmount: "", alreadyIncluded: "" };
+    expect(freelanceSchema.parse(base)).toMatchObject({ amount: 2_000_000, emergencyId: undefined, emergencyAmount: undefined, alreadyIncluded: undefined });
+    expect(freelanceSchema.parse({ ...base, emergencyId: a, emergencyAmount: "600000" })).toMatchObject({ emergencyId: a, emergencyAmount: 600_000 });
+    expect(freelanceSchema.safeParse({ ...base, reserveId: a }).success).toBe(false);
+    expect(freelanceSchema.safeParse({ ...base, selfId: "" }).success).toBe(false);
+  });
+
+  it("inlineTransferSchema", () => {
+    expect(inlineTransferSchema.parse({ amount: "1000000", from: a, to: b, note: "Freelance", alreadyIncluded: "" })).toEqual({
+      amount: 1_000_000, from: a, to: b, note: "Freelance", alreadyIncluded: undefined,
+    });
+    expect(inlineTransferSchema.safeParse({ amount: "1", from: a, to: "outside" }).success).toBe(false);
+  });
+
+  it("movementSchema menerima allocationItemId uuid yang opsional", () => {
+    const base = { amount: "1", from: a, to: b };
+    expect(movementSchema.parse({ ...base, allocationItemId: c }).allocationItemId).toBe(c);
+    expect(movementSchema.parse({ ...base, allocationItemId: "" }).allocationItemId).toBeUndefined();
+    expect(movementSchema.safeParse({ ...base, allocationItemId: "x" }).success).toBe(false);
   });
 });

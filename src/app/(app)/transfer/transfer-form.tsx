@@ -3,13 +3,24 @@ import { useActionState, useState } from "react";
 import { RECENT_BALANCE_MS, classifyTransfer, formatMoney, type TransferPocket } from "@/domain";
 import { recordMovementAction } from "@/server/actions/movements";
 import type { ActionState } from "@/server/validation";
-import { Field, FormError, SubmitButton } from "../form-ui";
+import { ActionForm, Field, FormError, SubmitButton } from "../form-ui";
 import { card, input } from "../ui";
 
 export interface TransferPocketOption extends TransferPocket {
   label: string;
   /** Kapan saldo terakhir diketik (ISO), untuk pertanyaan "sudah termasuk di saldo?". */
   latestBalanceAt: string | null;
+}
+
+/** Item rencana alokasi periode ini (untuk pencocokan "Is this a planned item this month?"). */
+export interface PlanItem {
+  id: string;
+  fromId: string;
+  toId: string;
+  amount: number;
+  ticked: boolean;
+  /** Step 2 selama step 1 belum semuanya tercentang (aturan 6). */
+  locked: boolean;
 }
 
 const OUTSIDE = "outside";
@@ -25,7 +36,7 @@ const ago = (ms: number) => {
   return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 };
 
-export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: TransferPocketOption[]; nowIso: string; defaultFrom?: string }) {
+export function TransferForm({ pockets, nowIso, defaultFrom, plan = [] }: { pockets: TransferPocketOption[]; nowIso: string; defaultFrom?: string; plan?: PlanItem[] }) {
   const [state, action] = useActionState<ActionState, FormData>(recordMovementAction, {});
   const v = state.values ?? {};
   const e = state.fieldErrors ?? {};
@@ -35,6 +46,7 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
   const [to, setTo] = useState(v.to ?? "");
   const [source, setSource] = useState(v.incomeSource ?? "");
   const [included, setIncluded] = useState(v.alreadyIncluded ?? "");
+  const [planChoice, setPlanChoice] = useState("");
 
   const byId = new Map(pockets.map((p) => [p.id, p]));
   const fromP = from === OUTSIDE ? null : (byId.get(from) ?? null);
@@ -50,8 +62,13 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
   const needsAnswer = recent.length > 0;
 
   const amountOk = /^[\d,\s]+$/.test(amount) && Number(amount.replace(/[,\s]/g, "")) > 0;
+  const amountNum = amountOk ? Number(amount.replace(/[,\s]/g, "")) : 0;
+
+  // Pencocokan dengan rencana alokasi: hanya transfer antar dua kantong yang cocok persis.
+  const matched = fromP && toP ? plan.find((i) => i.fromId === fromP.id && i.toId === toP.id) : undefined;
+  const planOk = !matched || planChoice === "separate" || planChoice === "extra" || (planChoice === "tick" && !matched.locked);
   const needsSource = from === OUTSIDE;
-  const ready = verdict?.valid === true && amountOk && (!needsSource || source !== "") && (!needsAnswer || included !== "");
+  const ready = verdict?.valid === true && amountOk && (!needsSource || source !== "") && (!needsAnswer || included !== "") && planOk;
 
   const options = (outsideLabel: string) => (
     <>
@@ -65,7 +82,7 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
   );
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       <FormError message={state.error ?? e.form} />
 
       <section className="flex flex-col gap-3.5 rounded-[30px] border border-white bg-white/65 p-5 shadow-[0_0_0_1px_rgba(17,24,39,.04),0_22px_48px_rgba(10,95,194,.12)] backdrop-blur-[26px]">
@@ -88,12 +105,12 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
         </label>
 
         <Field label="From" error={e.from}>
-          <select name="from" value={from} onChange={(ev) => { setFrom(ev.target.value); setIncluded(""); }} className={input}>
+          <select name="from" value={from} onChange={(ev) => { setFrom(ev.target.value); setIncluded(""); setPlanChoice(""); }} className={input}>
             {options("Outside (income)")}
           </select>
         </Field>
         <Field label="To" error={e.to}>
-          <select name="to" value={to} onChange={(ev) => { setTo(ev.target.value); setIncluded(""); }} className={input}>
+          <select name="to" value={to} onChange={(ev) => { setTo(ev.target.value); setIncluded(""); setPlanChoice(""); }} className={input}>
             <option value="" disabled>
               Choose…
             </option>
@@ -121,6 +138,36 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
           <span className={`text-[17px] font-extrabold ${verdict.valid ? "text-[#0A4A99]" : "text-[#991B1B]"}`}>{verdict.label}</span>
           <span className="text-[13px] leading-normal text-[#4F5866]">{verdict.explain}</span>
         </section>
+      )}
+
+      {verdict?.valid && matched && (
+        <div role="group" aria-label={matched.ticked ? "This item is already ticked" : "Matches your allocation plan"} className="flex flex-col gap-2.5 rounded-3xl border border-[#E8981A] bg-[#FFF1D6] p-4 text-[#451A03]">
+          <div className="text-[15px] font-extrabold">{matched.ticked ? "This item is already ticked" : "Is this a planned item this month?"}</div>
+          <div className="text-[13px] leading-normal">
+            {matched.ticked
+              ? `${formatMoney(matched.amount)} is already recorded. Save again only if you transferred twice.`
+              : amountNum === matched.amount || amountNum === 0
+                ? `${toP?.label} ${formatMoney(matched.amount)} is not ticked yet.`
+                : `The plan is ${formatMoney(matched.amount)}. If yes, this month changes to ${formatMoney(amountNum)}.`}
+          </div>
+          {(matched.ticked
+            ? [
+                { v: "cancel", t: "Cancel, already saved", off: false },
+                { v: "extra", t: "Yes, an extra transfer", off: false },
+              ]
+            : [
+                { v: "tick", t: "Yes, tick the item", off: matched.locked },
+                { v: "separate", t: "No, save separately", off: false },
+              ]
+          ).map((o) => (
+            <label key={o.v} className={`flex min-h-11 items-center gap-3 rounded-full border-2 border-[#78350F] px-4 text-sm font-bold ${o.off ? "opacity-50" : ""}`} style={{ background: planChoice === o.v ? "#78350F" : "transparent", color: planChoice === o.v ? "#FFF" : "#451A03" }}>
+              <input type="radio" name="planChoice" value={o.v} checked={planChoice === o.v} disabled={o.off} onChange={() => setPlanChoice(o.v)} className="size-4 accent-[#451A03]" />
+              {o.t}
+            </label>
+          ))}
+          {!matched.ticked && matched.locked && <p className="text-xs font-bold text-[#7A4A00]">Tick step 1 first to tick this item.</p>}
+          {planChoice === "tick" && !matched.locked && <input type="hidden" name="allocationItemId" value={matched.id} />}
+        </div>
       )}
 
       {verdict?.valid && needsAnswer && (
@@ -152,7 +199,7 @@ export function TransferForm({ pockets, nowIso, defaultFrom }: { pockets: Transf
       </Field>
 
       {amountOk && verdict?.valid && <p className="text-center text-xs text-[#4F5866]">Recording {formatMoney(Number(amount.replace(/[,\s]/g, "")))}. Your real money does not move.</p>}
-      <SubmitButton disabled={!ready}>Save transfer</SubmitButton>
-    </form>
+      <SubmitButton disabled={!ready}>{matched && planChoice === "cancel" ? "Nothing to save" : "Save transfer"}</SubmitButton>
+    </ActionForm>
   );
 }

@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { formatMoney, quickUpdateBudget } from "@/domain";
 import { saveQuickUpdateAction } from "@/server/actions/movements";
 import type { ActionState } from "@/server/validation";
-import { FormError, SubmitButton } from "../form-ui";
+import { ActionForm, FormError, SubmitButton } from "../form-ui";
 import { card, glass, input } from "../ui";
 
 export interface QuickRow {
@@ -39,7 +39,7 @@ export function QuickForm({
   const pendShare = total > 0 ? Math.min(100, Math.round((pendingAllocation / total) * 100)) : pendingAllocation > 0 ? 100 : 0;
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       <FormError message={state.error ?? errors.form} />
 
       <section className={`${glass} flex flex-col gap-2.5 p-5`}>
@@ -101,6 +101,6 @@ export function QuickForm({
       )}
 
       <SubmitButton>Save balances</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

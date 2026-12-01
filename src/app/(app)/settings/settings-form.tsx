@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { saveSettingsAction } from "@/server/actions/movements";
 import type { ActionState } from "@/server/validation";
-import { Field, FormError, SubmitButton } from "../form-ui";
+import { ActionForm, Field, FormError, SubmitButton } from "../form-ui";
 import { input } from "../ui";
 
 const ZONES = [
@@ -18,7 +18,7 @@ export function SettingsForm({ paydayDay, timezone }: { paydayDay: number; timez
   const zones = ZONES.some((z) => z.value === timezone) ? ZONES : [...ZONES, { value: timezone, label: timezone }];
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       <FormError message={state.error ?? e.form} />
       <Field label="Payday (day of the month, 1 to 28)" error={e.paydayDay} help="Your allocation month starts on this day.">
         <input name="paydayDay" inputMode="numeric" defaultValue={v.paydayDay ?? paydayDay} className={input} />
@@ -33,6 +33,6 @@ export function SettingsForm({ paydayDay, timezone }: { paydayDay: number; timez
         </select>
       </Field>
       <SubmitButton>Save settings</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

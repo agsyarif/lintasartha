@@ -34,6 +34,7 @@ Next.js (App Router, TypeScript strict, patch terbaru), Tailwind, Better Auth (G
 - Rumus ada di `src/domain/` sebagai fungsi murni tanpa akses DB atau waktu sistem (`today` jadi parameter).
 - Format uang hanya lewat `formatMoney()`.
 - Zona waktu dari `user_settings.timezone` (default Asia/Jakarta).
+- Form klien yang memanggil Server Action memakai `ActionForm` (`src/app/(app)/form-ui.tsx`), bukan `<form action>`: React 19 mereset form setelah action selesai, sehingga checkbox/radio terkontrol tampil terpilih tapi tidak terkirim.
 
 ## Selesai berarti
 `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm db:test` (`scripts/db-test.sh`), dan `pnpm build` lolos. Kriteria selesai milestone di SPEC terpenuhi. Jangan menyatakan selesai kalau ada tes yang dilewati.

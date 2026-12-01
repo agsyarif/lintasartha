@@ -9,7 +9,8 @@ export class ServiceError extends Error {
       | "INVALID"
       | "NOT_ALLOWED"
       | "NEEDS_CONFIRMATION"
-      | "BEFORE_OPENING",
+      | "BEFORE_OPENING"
+      | "LOCKED",
     message: string,
     /** Nama field form yang bermasalah (pesan ditampilkan di bawah field itu). */
     public readonly field?: string,
@@ -19,7 +20,7 @@ export class ServiceError extends Error {
   }
 }
 
-function pgCode(err: unknown): string | undefined {
+export function pgCode(err: unknown): string | undefined {
   let cur: unknown = err;
   for (let i = 0; i < 4 && cur; i++) {
     const code = (cur as { code?: unknown }).code;

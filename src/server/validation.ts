@@ -103,6 +103,8 @@ export const movementSchema = z
     incomeSource: z.preprocess(emptyToUndefined, z.enum(INCOME_SOURCES).optional()),
     alreadyIncluded: z.preprocess(emptyToUndefined, z.enum(["yes", "no"]).optional()),
     note: z.preprocess(emptyToUndefined, z.string().trim().max(200, "Note is too long").optional()),
+    /** Dari pencocokan item alokasi di /transfer ("Yes, tick the item"). Dicek ulang di server. */
+    allocationItemId: z.preprocess(emptyToUndefined, z.uuid().optional()),
   })
   .superRefine((v, ctx) => {
     if (v.from === OUTSIDE && v.to === OUTSIDE) {
@@ -119,6 +121,7 @@ export const movementSchema = z
     incomeSource: v.incomeSource,
     alreadyIncluded: v.alreadyIncluded === undefined ? undefined : v.alreadyIncluded === "yes",
     note: v.note,
+    allocationItemId: v.allocationItemId,
     /** Tanggal pilihan sendiri belum ada di UI (dipakai M9: "Add a missing transfer"). */
     occurredAt: undefined as Date | undefined,
   }));
@@ -138,6 +141,75 @@ export const settingsSchema = z.object({
   timezone: z.string().trim().min(1, "Choose a time zone").refine(validTimezone, "Unknown time zone"),
 });
 export type SettingsInput = z.output<typeof settingsSchema>;
+
+const yesNo = z.preprocess(emptyToUndefined, z.enum(["yes", "no"]).optional());
+const toBool = (v: "yes" | "no" | undefined) => (v === undefined ? undefined : v === "yes");
+
+export const confirmSalarySchema = z
+  .object({ amount: positiveRupiah, toId: z.uuid({ error: "Choose a daily pocket" }), alreadyIncluded: yesNo })
+  .transform((v) => ({ amount: v.amount, toId: v.toId, alreadyIncluded: toBool(v.alreadyIncluded) }));
+
+export const addItemSchema = z
+  .object({
+    step: z.enum(["1", "2"], { error: "Choose step 1 or 2" }),
+    from: z.uuid({ error: "Choose a pocket" }),
+    to: z.uuid({ error: "Choose a pocket" }),
+    amount: optionalPositiveRupiah,
+    topup: checkbox,
+    scope: z.enum(["month", "template"]).default("month"),
+  })
+  .superRefine((v, ctx) => {
+    if (v.from === v.to) ctx.addIssue({ code: "custom", path: ["to"], message: "From and To cannot be the same" });
+    if (!v.topup && v.amount === undefined) ctx.addIssue({ code: "custom", path: ["amount"], message: "Enter an amount or fill up to the monthly limit" });
+  })
+  .transform((v) => ({
+    step: Number(v.step) as 1 | 2,
+    fromId: v.from,
+    toId: v.to,
+    amount: v.topup ? undefined : v.amount,
+    topup: v.topup,
+    scope: v.scope,
+  }));
+export type AddItemInput = z.output<typeof addItemSchema>;
+
+export const updateItemSchema = z.object({
+  id: z.uuid(),
+  amount: positiveRupiah,
+  scope: z.enum(["month", "template"]).default("month"),
+});
+export const deleteItemSchema = z.object({ id: z.uuid(), scope: z.enum(["month", "template"]).default("month") });
+
+export const tickItemSchema = z
+  .object({ id: z.uuid(), amount: optionalPositiveRupiah, alreadyIncluded: yesNo })
+  .transform((v) => ({ id: v.id, amount: v.amount, alreadyIncluded: toBool(v.alreadyIncluded) }));
+
+export const freelanceSchema = z
+  .object({
+    amount: positiveRupiah,
+    freelanceId: z.uuid({ error: "Choose the freelance pocket" }),
+    reserveId: z.uuid({ error: "Choose the reserve pocket" }),
+    selfId: z.uuid({ error: "Choose the pocket to pay yourself" }),
+    emergencyId: z.preprocess(emptyToUndefined, z.uuid().optional()),
+    emergencyAmount: optionalPositiveRupiah,
+    alreadyIncluded: yesNo,
+  })
+  .superRefine((v, ctx) => {
+    const ids = [v.freelanceId, v.reserveId, v.selfId];
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", path: ["reserveId"], message: "Choose three different pockets" });
+  })
+  .transform((v) => ({ ...v, alreadyIncluded: toBool(v.alreadyIncluded) }));
+export type FreelanceInput = z.output<typeof freelanceSchema>;
+
+/** Satu transfer saran (freelance): dari, ke, jumlah. Bukan item alokasi. */
+export const inlineTransferSchema = z
+  .object({
+    amount: positiveRupiah,
+    from: z.uuid(),
+    to: z.uuid(),
+    note: z.preprocess(emptyToUndefined, z.string().trim().max(200).optional()),
+    alreadyIncluded: yesNo,
+  })
+  .transform((v) => ({ amount: v.amount, from: v.from, to: v.to, note: v.note, alreadyIncluded: toBool(v.alreadyIncluded) }));
 
 export const idSchema = z.object({ id: z.uuid() });
 
@@ -176,6 +248,8 @@ export type ActionState = {
   error?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
+  /** Hasil non-redirect (mis. saran transfer freelance). */
+  data?: Record<string, unknown>;
 };
 
 /** Mengubah hasil zod yang gagal menjadi state yang bisa dirender form. */

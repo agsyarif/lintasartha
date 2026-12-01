@@ -2,7 +2,7 @@
 import { useActionState, useState } from "react";
 import { createGoalAction, updateGoalAction } from "@/server/actions/pockets";
 import type { ActionState } from "@/server/validation";
-import { Field, FormError, SubmitButton } from "../form-ui";
+import { ActionForm, Field, FormError, SubmitButton } from "../form-ui";
 import { input } from "../ui";
 
 export interface GoalDefaults {
@@ -24,7 +24,7 @@ export function GoalForm({ goal }: { goal: GoalDefaults }) {
   const [type, setType] = useState(v.targetType ?? initialType);
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       {goal.id && <input type="hidden" name="id" value={goal.id} />}
       <FormError message={state.error ?? e.form} />
       <Field label="Goal name" error={e.name}>
@@ -58,6 +58,6 @@ export function GoalForm({ goal }: { goal: GoalDefaults }) {
         Committed money (shown in its own column on Home)
       </label>
       <SubmitButton>{isNew ? "Add goal" : "Save changes"}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

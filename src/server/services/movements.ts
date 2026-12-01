@@ -25,7 +25,12 @@ export interface RecordedMovement {
  * "sudah termasuk saldo?" (aturan 1), dan tanggal setelah saldo opening (aturan 2).
  * `nowOverride` hanya untuk uji. Database menjaga aturan yang sama sebagai cadangan.
  */
-export async function recordMovement(tx: Tx, input: MovementInput, nowOverride?: Date): Promise<RecordedMovement> {
+export async function recordMovement(
+  tx: Tx,
+  input: MovementInput,
+  nowOverride?: Date,
+  opts: { allocationItemId?: string } = {},
+): Promise<RecordedMovement> {
   // "Sekarang" = jam DATABASE, jam yang sama dengan checkins.taken_at (save_checkin memakai now()).
   // Dengan satu jam, urutan "arus vs saldo" tidak bisa terbalik oleh selisih jam app dan DB (hitung dobel).
   const now = nowOverride ?? (await dbNow(tx));
@@ -73,6 +78,8 @@ export async function recordMovement(tx: Tx, input: MovementInput, nowOverride?:
       incomeSource: from === null ? input.incomeSource : null,
       occurredAt: when.occurredAt.toISOString(),
       note: input.note ?? null,
+      // terisi = item alokasi tercentang (DB: satu item hanya satu centang, dan from/to harus cocok)
+      allocationItemId: opts.allocationItemId ?? null,
     })
     .returning({ id: movements.id });
 

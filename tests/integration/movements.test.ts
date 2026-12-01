@@ -24,7 +24,7 @@ const mkPocket = async (name: string, kind: "daily" | "cash" | "investment", gro
   ).pocketId;
 
 const mv = (over: Partial<MovementInput>): MovementInput => ({
-  amount: 100_000, from: null, to: null, incomeSource: undefined, alreadyIncluded: undefined, note: undefined, occurredAt: undefined, ...over,
+  amount: 100_000, from: null, to: null, incomeSource: undefined, alreadyIncluded: undefined, note: undefined, allocationItemId: undefined, occurredAt: undefined, ...over,
 });
 const est = async (id: string) => (await asA(loadPortfolio)).estimates.get(id);
 const total = async () => [...(await asA(loadPortfolio)).estimates.values()].reduce((s, v) => s + v, 0);

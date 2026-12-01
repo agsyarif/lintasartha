@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createPocketAction, updatePocketAction } from "@/server/actions/pockets";
 import type { ActionState } from "@/server/validation";
-import { Field, FormError, SubmitButton } from "../form-ui";
+import { ActionForm, Field, FormError, SubmitButton } from "../form-ui";
 import { input } from "../ui";
 
 export interface GoalOption {
@@ -34,7 +34,7 @@ export function PocketForm(props: Props) {
   const effectiveGroup = kind === "cash" ? group : "personal";
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       {pocket && <input type="hidden" name="id" value={pocket.id} />}
       <FormError message={state.error ?? e.form} />
 
@@ -104,6 +104,6 @@ export function PocketForm(props: Props) {
       )}
 
       <SubmitButton>{isNew ? "Add pocket" : "Save changes"}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

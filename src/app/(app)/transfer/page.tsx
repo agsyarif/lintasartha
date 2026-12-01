@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { TRANSFER_LABELS, formatDateLabel, formatMoney, localDate, type TransferKind } from "@/domain";
+import { TRANSFER_LABELS, formatDateLabel, formatMoney, isStep2Locked, localDate, type TransferKind } from "@/domain";
 import { withUser } from "@/server/db/with-user";
+import { loadItems } from "@/server/queries/allocation";
 import { loadBalanceTimes, loadRecentMovements } from "@/server/queries/movements";
 import { loadPortfolio, loadSettings } from "@/server/queries/portfolio";
+import { getPeriodContext } from "@/server/services/allocation";
 import { card, primaryButton } from "../ui";
 import { TransferForm, type TransferPocketOption } from "./transfer-form";
 
@@ -14,11 +16,17 @@ export default async function TransferPage({ searchParams }: { searchParams: Pro
     times: await loadBalanceTimes(tx),
     recent: await loadRecentMovements(tx, 8),
     settings: await loadSettings(tx),
+    items: await loadItems(tx, (await getPeriodContext(tx)).period),
   }));
   const { pockets } = data.portfolio;
   const active = pockets.filter((p) => !p.archived);
   const name = new Map(pockets.map((p) => [p.id, `${p.platform} · ${p.name}`]));
   const savedLabel = saved && saved in TRANSFER_LABELS ? TRANSFER_LABELS[saved as TransferKind] : null;
+
+  const locked = isStep2Locked(data.items);
+  const plan = data.items.map((i) => ({
+    id: i.id, fromId: i.fromId, toId: i.toId, amount: i.amount, ticked: i.ticked, locked: i.step === 2 && locked,
+  }));
 
   const options: TransferPocketOption[] = active.map((p) => ({
     id: p.id,
@@ -50,7 +58,7 @@ export default async function TransferPage({ searchParams }: { searchParams: Pro
           </Link>
         </section>
       ) : (
-        <TransferForm pockets={options} nowIso={now.toISOString()} />
+        <TransferForm pockets={options} nowIso={now.toISOString()} plan={plan} />
       )}
 
       {data.recent.length > 0 && (

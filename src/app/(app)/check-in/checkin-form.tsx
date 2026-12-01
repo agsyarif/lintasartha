@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { formatMoney } from "@/domain";
 import { saveCheckinAction, updateCheckinAction } from "@/server/actions/checkins";
 import type { ActionState } from "@/server/validation";
-import { FormError, SubmitButton } from "../form-ui";
+import { ActionForm, FormError, SubmitButton } from "../form-ui";
 import { glass, input } from "../ui";
 
 export interface CheckinRowData {
@@ -28,7 +28,7 @@ export function CheckinForm({ rows, editId }: { rows: CheckinRowData[]; editId?:
   const baselineLabel = editId ? "Saved" : "Estimate";
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <ActionForm action={action} className="flex flex-col gap-4" noValidate>
       {editId && <input type="hidden" name="id" value={editId} />}
       <FormError message={state.error ?? errors.form} />
 
@@ -84,6 +84,6 @@ export function CheckinForm({ rows, editId }: { rows: CheckinRowData[]; editId?:
       })}
 
       <SubmitButton>{editId ? "Save changes" : "Save check-in"}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
