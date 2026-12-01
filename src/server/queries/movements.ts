@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { toRupiah } from "@/domain";
+import { toRupiah, type MovementInfo } from "@/domain";
 import type { Tx } from "../db/with-user";
 
 export interface BalanceTimes {
@@ -72,4 +72,25 @@ export async function loadPendingDailyAllocation(tx: Tx, period: string): Promis
       and f.kind = 'daily' and t.kind <> 'daily'
       and not exists (select 1 from public.movements m where m.allocation_item_id = i.id)`);
   return toRupiah((res.rows[0] as { total: string }).total);
+}
+
+/** Jam database (jam yang sama dengan checkins.taken_at dan movements.occurred_at). */
+export async function dbNow(tx: Tx): Promise<Date> {
+  const res = await tx.execute(sql`select now() as now`);
+  return new Date((res.rows[0] as { now: Date }).now);
+}
+
+/** Movement dengan occurred_at di (after, upTo]: dasar ringkasan periode dan "arus uang" di check-in. */
+export async function loadMovementsBetween(tx: Tx, after: Date, upTo: Date): Promise<MovementInfo[]> {
+  const res = await tx.execute(sql`
+    select from_pocket_id::text as from_id, to_pocket_id::text as to_id, amount::text as amount, occurred_at
+    from public.movements
+    where occurred_at > ${after.toISOString()}::timestamptz and occurred_at <= ${upTo.toISOString()}::timestamptz
+    order by occurred_at, created_at`);
+  return (res.rows as { from_id: string | null; to_id: string | null; amount: string; occurred_at: Date }[]).map((r) => ({
+    from: r.from_id,
+    to: r.to_id,
+    amount: toRupiah(r.amount),
+    occurredAt: new Date(r.occurred_at),
+  }));
 }

@@ -109,9 +109,24 @@ export default async function Home() {
           Record transfer
         </Link>
       </div>
-      <Link href="/quick-update" className="rise -mt-2 flex min-h-11 items-center justify-center text-sm font-bold text-[#0A5FC2]" style={{ animationDelay: ".18s" }}>
-        Quick update of daily balances
-      </Link>
+      {v.budget && (
+        <section className={`${card} rise flex items-center justify-between gap-3 p-[18px]`} style={{ animationDelay: ".18s" }}>
+          <div className="min-w-0">
+            <h2 className="text-[13px] font-semibold text-[#4F5866]">Daily budget</h2>
+            <div className="text-[28px] font-extrabold leading-tight tracking-tight">
+              {formatMoney(v.budget.perDay)}
+              <span className="text-sm font-semibold text-[#4F5866]"> per day</span>
+            </div>
+            <p className="text-xs text-[#4F5866]">
+              {v.budget.days} {v.budget.days === 1 ? "day" : "days"} to payday
+              {v.budget.pendingAllocation > 0 ? ` · ${formatMoneyShort(v.budget.pendingAllocation)} planned, not moved yet` : ""}
+            </p>
+          </div>
+          <Link href="/quick-update" className="flex min-h-11 shrink-0 items-center rounded-full bg-[#E3EFFD] px-4 text-[13px] font-bold text-[#0A4A99]">
+            Update
+          </Link>
+        </section>
+      )}
 
       {v.targets.length > 0 && (
         <section className={`${card} rise flex flex-col px-[18px] pb-1 pt-[18px]`} style={{ animationDelay: ".22s" }}>

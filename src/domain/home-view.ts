@@ -1,3 +1,4 @@
+import { dailyBudget } from "./allocation";
 import { amountProgress, runwayMonths, runwayProgress, type TargetProgress } from "./goals";
 import { totalChange, totalOf, type FullCheckinTotal } from "./estimate";
 import { homeColumn, homeTotals, type HomeColumn, type Slice } from "./home";
@@ -25,6 +26,8 @@ export interface HomeView {
   targets: TargetItem[];
   reachedCount: number;
   trend: TrendPoint[];
+  /** Daily budget (fase 2); null bila masukan `budget` tidak diberikan atau belum ada kantong daily. */
+  budget: { perDay: number; days: number; dailyEstimate: number; pendingAllocation: number } | null;
 }
 
 export interface HomeViewInput {
@@ -36,6 +39,8 @@ export interface HomeViewInput {
   fulls: readonly FullCheckinTotal[];
   hasActivityAfterLastFull: boolean;
   timeZone: string;
+  /** Untuk Daily budget: hari ini (menurut zona waktu user), tanggal gajian, alokasi daily -> non-daily yang belum dicentang. */
+  budget?: { today: string; paydayDay: number; pendingAllocation: number };
 }
 
 /** Semua angka layar Home dari data mentah. Murni: tidak membaca DB maupun jam sistem. */
@@ -80,6 +85,14 @@ export function buildHomeView(input: HomeViewInput): HomeView {
     }
   }
 
+  const daily = active.filter((p) => p.kind === "daily");
+  let budget: HomeView["budget"] = null;
+  if (input.budget && daily.length > 0) {
+    const dailyEstimate = daily.reduce((s, p) => s + (estimates.get(p.id) ?? 0), 0);
+    const b = dailyBudget({ dailyEstimate, pendingAllocation: input.budget.pendingAllocation, today: input.budget.today, paydayDay: input.budget.paydayDay });
+    budget = { perDay: b.perDay, days: b.days, dailyEstimate, pendingAllocation: input.budget.pendingAllocation };
+  }
+
   return {
     isEmpty: active.length === 0,
     total,
@@ -92,5 +105,6 @@ export function buildHomeView(input: HomeViewInput): HomeView {
     targets,
     reachedCount: targets.filter((t) => t.reached).length,
     trend: trend(fulls, input.timeZone, 6),
+    budget,
   };
 }

@@ -1,7 +1,9 @@
 // DEV SAJA. Mengisi akun yang sudah pernah login dengan data rekaan dari tests/fixtures/november.json
 // (goal, 10 kantong, dan dua full check-in: 26 Okt dan 26 Nov 2026). Bukan data nyata.
 //
-// Pakai:  pnpm db:seed -- email@kamu.com
+// Pakai:  pnpm db:seed -- email@kamu.com [--with-flows]
+//   --with-flows: tambahkan juga quick update, 9 movement, dan rencana alokasi November (semua tercentang)
+//   dari fixture, supaya ringkasan check-in, Actual vs plan, dan Daily budget punya data.
 // Syarat: login Google sekali dulu (supaya user ada). Menolak jika user sudah punya kantong.
 import { readFileSync } from "node:fs";
 import { Client } from "pg";
@@ -10,7 +12,9 @@ if (process.env.NODE_ENV === "production") {
   console.error("Menolak: seed dev tidak boleh jalan di production.");
   process.exit(1);
 }
-const email = process.argv.slice(2).find((a) => a !== "--")?.trim().toLowerCase();
+const args = process.argv.slice(2).filter((a) => a !== "--");
+const withFlows = args.includes("--with-flows");
+const email = args.find((a) => !a.startsWith("--"))?.trim().toLowerCase();
 if (!email) {
   console.error("Pakai: pnpm db:seed -- email@kamu.com");
   process.exit(1);
@@ -28,7 +32,9 @@ if (!url) {
 type Fx = {
   pockets: { key: string; platform: string; name: string; pocketGroup: string; kind: string; goal: string }[];
   openingCheckin: { takenAt: string; balances: Record<string, number> };
+  quickCheckin: { takenAt: string; balances: Record<string, number> };
   closingCheckin: { takenAt: string; balances: Record<string, number> };
+  movements: { from: string | null; to: string | null; amount: number; incomeSource: string | null; occurredAt: string }[];
 };
 const fx = JSON.parse(readFileSync("tests/fixtures/november.json", "utf8")) as Fx;
 
@@ -74,8 +80,30 @@ try {
     const balances = Object.fromEntries(Object.entries(c.balances).map(([k, v]) => [pocketIds.get(k), v]));
     await db.query(`select public.save_checkin('full', $1::jsonb, $2::timestamptz)`, [JSON.stringify(balances), c.takenAt]);
   }
+  if (withFlows) {
+    // quick update (bukan full), rencana alokasi November, lalu movement; item tercentang = movement menunjuknya
+    const quick = Object.fromEntries(Object.entries(fx.quickCheckin.balances).map(([k, v]) => [pocketIds.get(k), v]));
+    await db.query(`select public.save_checkin('quick', $1::jsonb, $2::timestamptz)`, [JSON.stringify(quick), fx.quickCheckin.takenAt]);
+    const itemIds = new Map<string, string>();
+    let order = 0;
+    for (const m of fx.movements) {
+      if (m.from === null || m.to === null) continue;
+      const step = m.from === "BCA/Main account" ? 1 : 2;
+      const r = await db.query(
+        `insert into public.allocation_items (period, step, from_pocket_id, to_pocket_id, amount, sort_order) values ('2026-11-01',$1,$2,$3,$4,$5) returning id`,
+        [step, pocketIds.get(m.from), pocketIds.get(m.to), m.amount, order++],
+      );
+      itemIds.set(`${m.from}>${m.to}`, r.rows[0].id);
+    }
+    for (const m of fx.movements) {
+      await db.query(
+        `insert into public.movements (from_pocket_id, to_pocket_id, amount, income_source, allocation_item_id, occurred_at) values ($1,$2,$3,$4,$5,$6)`,
+        [m.from ? pocketIds.get(m.from) : null, m.to ? pocketIds.get(m.to) : null, m.amount, m.incomeSource, itemIds.get(`${m.from}>${m.to}`) ?? null, m.occurredAt],
+      );
+    }
+  }
   await db.query("commit");
-  console.log(`Seed dev selesai untuk ${email}: ${goalIds.size} goal, ${pocketIds.size} kantong, 2 check-in (data rekaan).`);
+  console.log(`Seed dev selesai untuk ${email}: ${goalIds.size} goal, ${pocketIds.size} kantong, 2 check-in${withFlows ? ", quick update, 9 movement, rencana alokasi November" : ""} (data rekaan).`);
 } catch (err) {
   await db.query("rollback").catch(() => {});
   console.error(err instanceof Error ? err.message : err);
